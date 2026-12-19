@@ -27,3 +27,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 EXP Mango is an independent product. The EXP Mango product identity, custom prediction/learning layer, product UI, settings, privacy policy and integration are developed for this repository.
+
+
+## Development tools only
+Reanimate (Niaz Morshed) and UI Animation (Matthew Blode), MIT. See [pinned revisions and license locations](motion-lab/README.md). Excluded from the Android runtime.
