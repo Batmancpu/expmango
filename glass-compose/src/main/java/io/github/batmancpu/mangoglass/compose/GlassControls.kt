@@ -60,7 +60,7 @@ private fun GlassTrack(scene: GlassSceneState, source: SourceKey, id: Long, valu
         if (!dragging) { preview=motion.preview; overshoot=0f }
     }
     DisposableEffect(motion) { onDispose { motion.cancel() } }
-    BoxWithConstraints(Modifier.heightIn(min=48.dp).fillMaxWidth(),contentAlignment=Alignment.CenterStart) {
+    BoxWithConstraints(modifier.heightIn(min=48.dp).fillMaxWidth(),contentAlignment=Alignment.CenterStart) {
         val width=constraints.maxWidth.toFloat()
         val start=radius
         val end=(width-radius).coerceAtLeast(start+1f)
@@ -118,7 +118,7 @@ private fun GlassTrack(scene: GlassSceneState, source: SourceKey, id: Long, valu
                 if (delta==0f) false else { commit(ControlMotion.unit(value+delta)); true }
             }
         }.focusable(enabled)
-        Box(modifier.fillMaxWidth().height(48.dp).then(accessible).then(input)) {
+        Box(Modifier.fillMaxWidth().height(48.dp).then(accessible).then(input)) {
             Canvas(Modifier.fillMaxSize()) {
                 val y=size.height/2
                 val half=4.dp.toPx()

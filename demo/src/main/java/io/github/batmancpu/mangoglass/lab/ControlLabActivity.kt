@@ -66,7 +66,11 @@ class ControlLabActivity : ComponentActivity() {
                     BasicText("Volume",style=TextStyle(color=Color.White))
                     GlassSlider(scene,key,51,volume,{ volume=it },Modifier.semantics { contentDescription="Volume control" })
                     BasicText("Power",style=TextStyle(color=Color.White))
-                    GlassToggle(scene,key,52,enabled,{ enabled=it },Modifier.semantics { contentDescription="Power control" })
+                    androidx.compose.foundation.layout.Row(verticalAlignment=Alignment.CenterVertically) {
+                        BasicText("Compact switch",Modifier.weight(1f),style=TextStyle(color=Color.White))
+                        GlassToggle(scene,key,52,enabled,{ enabled=it },
+                            Modifier.width(52.dp).semantics { contentDescription="Power control" })
+                    }
                     GlassSegments(scene,key,53,3,segment,{ segment=it },Modifier.semantics { contentDescription="Segments" }) { i,active ->
                         Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) {
                             BasicText(listOf("One","Two","Three")[i],style=TextStyle(color=if (active) Color.Cyan else Color.White))
