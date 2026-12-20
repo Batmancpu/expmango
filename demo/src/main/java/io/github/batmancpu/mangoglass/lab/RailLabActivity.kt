@@ -48,6 +48,7 @@ class RailLabActivity : ComponentActivity() {
             var compact by remember { mutableStateOf(false) }
             val collapse by animateFloatAsState(if (compact) 1f else 0f, label="collapse")
             var selected by remember { mutableLongStateOf(0) }
+            var preview by remember { mutableStateOf<Float?>(null) }
             var search by remember { mutableStateOf(false) }
             val searchProgress by animateFloatAsState(if (search) 1f else 0f,label="search")
             var query by remember { mutableStateOf("") }
@@ -117,8 +118,9 @@ class RailLabActivity : ComponentActivity() {
                     val compactRect=Region(start,y,start+px(112),y+px(48))
                     val searchRest=Region(r.right-px(64),y,r.right-px(16),y+px(48))
                     val detached=Region(r.right-px(56),y,r.right-px(8),y+px(48))
-                    val pose=RailMotion.pose(cells,selected,selected.toFloat(),collapse,compactRect,searchRest,detached)
-                    GlassRail(scene,key,20,pose,{ if (it==RailPose.SEARCH_KEY) search=true else selected=it }) { id, active ->
+                    val pose=RailMotion.pose(cells,selected,preview ?: selected.toFloat(),collapse,compactRect,searchRest,detached)
+                    GlassRail(scene,key,20,pose,{ if (it==RailPose.SEARCH_KEY) search=true else selected=it },
+                        onPreview={ preview=it }) { id, active ->
                         if (id != RailPose.SEARCH_KEY) BasicText(listOf("Home","Movies","Shows")[id.toInt()],
                             style=TextStyle(color=if (active) Color.Cyan else Color.White,fontSize=13.sp))
                     }

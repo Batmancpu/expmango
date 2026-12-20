@@ -3,6 +3,10 @@ package io.github.batmancpu.mangoglass.compose
 import android.graphics.RectF
 import android.graphics.Paint
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -26,7 +30,7 @@ import io.github.batmancpu.mangoglass.*
 fun GlassRail(
     scene: GlassSceneState, source: SourceKey, id: Long, pose: RailPose,
     onSelect: (Long) -> Unit, modifier: Modifier = Modifier,
-    cell: @Composable BoxScope.(Long, Boolean) -> Unit,
+    onPreview: (Float?) -> Unit = {}, cell: @Composable BoxScope.(Long, Boolean) -> Unit,
 ) {
     var origin by remember { mutableStateOf(0f to 0f) }
     val lens = remember { GlassLens() }
@@ -40,9 +44,51 @@ fun GlassRail(
     // A changing host pose invalidates the sample even when the source itself is stationary.
     LaunchedEffect(pose) { withFrameNanos { time = it; tick++ } }
     val density = LocalDensity.current
+    val currentPose by rememberUpdatedState(pose)
+    val select by rememberUpdatedState(onSelect)
+    val preview by rememberUpdatedState(onPreview)
     fun place(r: Region): Modifier = Modifier.absoluteOffset {
         IntOffset((r.left-origin.first).toInt(),(r.top-origin.second).toInt())
     }.size(with(density) { (r.right-r.left).toDp() },with(density) { (r.bottom-r.top).toDp() })
+    fun Modifier.railDrag(key: Long): Modifier = pointerInput(scene,id,key) {
+        awaitEachGesture {
+            val down=awaitFirstDown(requireUnconsumed=false)
+            val hit=currentPose.cells.firstOrNull { it.key == key && it.alpha >= .5f } ?: return@awaitEachGesture
+            val left=hit.bounds.left
+            val x=down.position.x+left
+            val y=down.position.y+hit.bounds.top
+            if (!hit.bounds.contains(x,y)) return@awaitEachGesture
+            var dragging=false
+            var index=0f
+            fun indexAt(px: Float): Float {
+                val cells=currentPose.cells
+                if (cells.size == 1) return 0f
+                val ascending=cells.first().bounds.centerX < cells.last().bounds.centerX
+                for (i in 0 until cells.lastIndex) {
+                    val a=cells[i].bounds.centerX; val b=cells[i+1].bounds.centerX
+                    if (px in minOf(a,b)..maxOf(a,b) && a != b) return i+((px-a)/(b-a)).coerceIn(0f,1f)
+                }
+                return if ((px<cells.first().bounds.centerX)==ascending) 0f else cells.lastIndex.toFloat()
+            }
+            try {
+                while (true) {
+                    val change=awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                    if (change.isConsumed) break
+                    val dx=change.position.x-down.position.x
+                    if (!dragging && kotlin.math.abs(dx)>viewConfiguration.touchSlop) dragging=true
+                    if (dragging) {
+                        index=indexAt(change.position.x+left)
+                        preview(index)
+                        change.consume()
+                    }
+                    if (!change.pressed) {
+                        if (dragging) select(currentPose.cells[index.toInt().let { (index+.5f).toInt() }.coerceIn(0,currentPose.cells.lastIndex)].key)
+                        break
+                    }
+                }
+            } finally { if (dragging) preview(null) }
+        }
+    }
     Box(modifier.fillMaxSize().onGloballyPositioned {
         val p=it.positionInWindow(); origin=p.x to p.y
     }.drawWithContent {
@@ -100,6 +146,7 @@ fun GlassRail(
             key(c.key) {
                 Box(place(c.bounds).graphicsLayer { alpha=c.alpha }
                     .then(if (c.alpha < .5f) Modifier.clearAndSetSemantics {} else Modifier.semantics { selected = c.key == pose.committed })
+                    .then(if (c.alpha >= .5f) Modifier.railDrag(c.key) else Modifier)
                     .clickable(enabled=c.alpha >= .5f) { onSelect(c.key) }, contentAlignment = androidx.compose.ui.Alignment.Center) {
                     cell(c.key,false)
                 }
