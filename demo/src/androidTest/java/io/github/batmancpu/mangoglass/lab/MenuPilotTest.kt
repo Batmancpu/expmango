@@ -12,18 +12,27 @@ import org.junit.runner.RunWith
 class MenuPilotTest {
     @Test fun opensScrollsAndCommitsOneAction() {
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        fun node(text: String): AccessibilityNodeInfo {
-            repeat(100) {
-                val found = automation.rootInActiveWindow?.findAccessibilityNodeInfosByText(text)
-                    ?.firstOrNull { it.isClickable || it.parent?.isClickable == true }
-                if (found != null) return if (found.isClickable) found else found.parent
+        automation.serviceInfo = automation.serviceInfo.apply {
+            flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
+        }
+        fun node(label: String): AccessibilityNodeInfo {
+            fun find(n: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+                if (n.contentDescription?.toString() == label && n.isEnabled && n.isClickable) return n
+                for (i in 0 until n.childCount) n.getChild(i)?.let(::find)?.let { return it }
+                return null
+            }
+            repeat(150) {
+                automation.rootInActiveWindow?.let(::find)?.let { return it }
                 Thread.sleep(50)
             }
-            throw AssertionError("Missing accessible action: $text")
+            fun dump(n: AccessibilityNodeInfo, depth: Int): String =
+                " ".repeat(depth) + "${n.className} text=${n.text} desc=${n.contentDescription} click=${n.isClickable}\n" +
+                    (0 until n.childCount).mapNotNull { n.getChild(it)?.let { child -> dump(child, depth+1) } }.joinToString("")
+            throw AssertionError("Missing accessible action: $label; tree=" + automation.rootInActiveWindow?.let { dump(it,0) })
         }
         ActivityScenario.launch(MenuLabActivity::class.java).use {
-            assertTrue(node("List").performAction(AccessibilityNodeInfo.ACTION_CLICK))
-            val action = node("Action 1")
+            assertTrue(node("Open menu").performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            val action = node("Choose action 1")
             assertTrue(action.performAction(AccessibilityNodeInfo.ACTION_CLICK))
             var selected = false
             repeat(100) {

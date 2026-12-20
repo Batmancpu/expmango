@@ -15,6 +15,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
@@ -86,7 +89,7 @@ class MenuLabActivity : ComponentActivity() {
                             anchor = Region(w.x,w.y,w.x+it.size.width,w.y+it.size.height)
                         }.glassPress(scene,7,key,24.dp)) {
                         listOf("More","List").forEach { label ->
-                            Box(Modifier.weight(1f).fillMaxHeight().clickable(enabled = !owner) {
+                            Box(Modifier.weight(1f).fillMaxHeight().semantics { contentDescription = if (label == "List") "Open menu" else "Open actions" }.clickable(enabled = !owner, role = Role.Button) {
                                 owner = true; open = true
                             }, contentAlignment = androidx.compose.ui.Alignment.Center) {
                                 BasicText(label, style = TextStyle(color = Color.White, fontSize = 14.sp))
@@ -105,7 +108,7 @@ class MenuLabActivity : ComponentActivity() {
                             open,"Menu", { open = false }, { owner = false }) {
                             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
                                 for (i in 1..30) {
-                                    Box(Modifier.fillMaxWidth().height(48.dp).clickable {
+                                    Box(Modifier.fillMaxWidth().height(48.dp).semantics { contentDescription = "Choose action $i" }.clickable {
                                         selected = "Action $i"; open = false
                                     }, contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
                                         BasicText("Action $i", style = TextStyle(color = Color.White, fontSize = 16.sp))
