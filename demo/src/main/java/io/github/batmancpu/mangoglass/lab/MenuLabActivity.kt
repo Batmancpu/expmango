@@ -1,6 +1,6 @@
 package io.github.batmancpu.mangoglass.lab
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.os.Bundle
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
@@ -30,7 +30,7 @@ import io.github.batmancpu.mangoglass.*
 import io.github.batmancpu.mangoglass.compose.*
 
 /** Synthetic menu pilot. No external content, network or production signing. */
-class MenuLabActivity : Activity() {
+class MenuLabActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val bitmap = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)

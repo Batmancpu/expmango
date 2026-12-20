@@ -21,6 +21,7 @@ android {
     }
 }
 dependencies {
+    implementation("androidx.activity:activity:1.9.3")
     implementation(project(":glass"))
     implementation(project(":glass-compose"))
     implementation("androidx.compose.foundation:foundation:1.7.6")
