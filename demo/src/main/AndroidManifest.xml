@@ -5,7 +5,8 @@
         <activity android:name=".ControlLabActivity" android:exported="true"/>
         <activity android:name=".RailLabActivity" android:exported="true"/>
         <activity android:name=".MenuLabActivity" android:exported="true"/>
-        <activity android:name=".LabActivity" android:exported="true">
+        <activity android:name=".LabActivity" android:exported="true"/>
+        <activity android:name=".GalleryActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

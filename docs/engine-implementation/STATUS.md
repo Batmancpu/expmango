@@ -88,3 +88,5 @@ E6 passed [library and device CI](https://github.com/Batmancpu/expmango/actions/
 [Download audit](https://github.com/Batmancpu/expmango/actions/runs/50675889553) verified the actual E4, E5 and E6 downloadable APKs with apksigner and SHA-256. The original library-job debug keys differed from the device-job keys. Future lab artifacts are uploaded directly from the device-verified build at 672623b8ee47f31af896136b449456232a0b4b8f.
 
 The device-verified E6 [lab APK](https://github.com/Batmancpu/expmango/actions/runs/50675889553/artifacts/17386740557) is built at 672623b8ee47f31af896136b449456232a0b4b8f, SHA-256 490d103909c82c16933d34543d9da7b287d6275cde6bb56c23e4988eccf518f7, signer SHA-256 386c29940f904c35fff1075e15e2ee66e69679fc98ab8a9c1ddd71618ff5d3fd. This is the preferred E6 pin for Player B6.
+
+E7 adds local Maven publications, checksums, an independent sample, binary compatibility and version-switch tests, and a component gallery. Clean-consumer and device verification pending.

@@ -1,6 +1,6 @@
 # Mango Glass
 
-Reusable Android rendering and interaction library. Experimental source preview. No application, IME, signing, network permission or auto-publishing. [Engine roadmap](ENGINE.md) · [Motion Lab](motion-lab/README.md) · [Planning assignment](motion-lab/glass/PLANNER.md) · [Agent handoff](PROMPT.md)
+Reusable Android rendering and interaction library. Reusable Android preview. The versioned local Maven bundle and standalone sample are documented in [Delivery](docs/engine-implementation/DELIVERY.md). No application, IME, signing, network permission or auto-publishing. [Engine roadmap](ENGINE.md) · [Motion Lab](motion-lab/README.md) · [Planning assignment](motion-lab/glass/PLANNER.md) · [Agent handoff](PROMPT.md)
 
 ## Consume in another Android project
 
