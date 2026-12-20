@@ -38,3 +38,10 @@ runs, so an in-place lab upgrade is not guaranteed. The production Player key is
 never used. Source and Mode select fallback independently. Clock pauses the grid.
 Use the source-off path as the negative control. Device rendering and screenshot
 inspection remain required for optical acceptance.
+
+The optional `:glass-compose` module binds the scene controller to Compose.
+Register host-owned sources with `SourceRegistry` and provide a `SourceProvider`
+whose `ShaderSampleLease` maps window coordinates to the source. Controls must
+remain outside that source. `Modifier.glassPress` draws behind host content and
+provides press feedback. The host owns click semantics and actions. Keep a stable
+control ID and source generation. Null or rejected leases select the solid path.

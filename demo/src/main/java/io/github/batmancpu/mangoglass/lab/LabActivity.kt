@@ -8,7 +8,10 @@ import android.widget.LinearLayout
 import android.graphics.*
 import android.view.MotionEvent
 import io.github.batmancpu.mangoglass.GlassLens
-import io.github.batmancpu.mangoglass.pressPose
+import io.github.batmancpu.mangoglass.PressController
+import io.github.batmancpu.mangoglass.GlassInput
+import io.github.batmancpu.mangoglass.FrameKey
+import io.github.batmancpu.mangoglass.Region
 import kotlin.math.*
 
 class LabActivity : Activity() {
@@ -36,6 +39,8 @@ class LabActivity : Activity() {
 /** All pixels are synthetic. The control is excluded from the sampled bitmap. */
 internal class LabScene(context: android.content.Context) : View(context) {
     private val lens = GlassLens()
+    private val controller = PressController()
+    private var tick = 0L
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val grid = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
     private val shader = BitmapShader(grid, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
@@ -82,9 +87,10 @@ internal class LabScene(context: android.content.Context) : View(context) {
         val d = resources.displayMetrics.density
         val half = min(62f * d, width * .3f)
         bounds.set(width / 2f - half, height / 2f - 26f * d, width / 2f + half, height / 2f + 26f * d)
-        val pose = pressPose(26f * d, fingerX - originX, fingerY - originY, down)
+        val scenePose = controller.advance(FrameKey(1, ++tick, now))
+        val pose = scenePose.lensPose()
         live = lens.draw(canvas, bounds, 26f * d, if (sourceEnabled) shader else null, pose,
-            fingerX, fingerY, if (down) 1f else 0f, opaque)
+            fingerX, fingerY, scenePose.light, opaque)
         paint.color = -1
         paint.textSize = 16f * d
         paint.textAlign = Paint.Align.CENTER
@@ -92,7 +98,7 @@ internal class LabScene(context: android.content.Context) : View(context) {
         paint.textAlign = Paint.Align.LEFT
         paint.textSize = 12f * d
         canvas.drawText("${if (live) "Refractive" else "Opaque"} · frame ${++frames}", 12f * d, 28f * d, paint)
-        if (moving) postInvalidateOnAnimation()
+        if (moving || !scenePose.settled) postInvalidateOnAnimation()
     }
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
@@ -104,6 +110,14 @@ internal class LabScene(context: android.content.Context) : View(context) {
             MotionEvent.ACTION_MOVE -> { fingerX = event.x; fingerY = event.y }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> down = false
         }
+        val kind = when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> GlassInput.Kind.Down
+            MotionEvent.ACTION_MOVE -> GlassInput.Kind.Move
+            MotionEvent.ACTION_UP -> GlassInput.Kind.Up
+            else -> GlassInput.Kind.Cancel
+        }
+        controller.input(GlassInput(1, event.x, event.y, event.eventTime * 1_000_000, kind),
+            Region(bounds.left, bounds.top, bounds.right, bounds.bottom))
         invalidate()
         return true
     }

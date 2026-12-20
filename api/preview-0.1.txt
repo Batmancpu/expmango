@@ -7,3 +7,16 @@ Spring.velocity: Double
 Spring.step(target: Double, seconds: Double): Double
 io.github.batmancpu.mangoglass.GlassLens()
 GlassLens.draw(canvas: Canvas, bounds: RectF, radius: Float, backdrop: Shader?, pose: Pose = Pose(), touchX: Float = bounds.centerX(), touchY: Float = bounds.centerY(), light: Float = 0, opaque: Boolean = false, fallback: Int = 0xff30343b): Boolean
+Scene additions in preview 0.1
+FrameKey(scene: Long, tick: Long, timeNs: Long)
+SourceKey(id: Long, generation: Long)
+Region(left: Float, top: Float, right: Float, bottom: Float)
+SceneTransform(a: Float, b: Float, tx: Float, c: Float, d: Float, ty: Float)
+SourceRegistry.register(SourceRegistration), remove(SourceKey), resolve(SourceKey, Long, Region)
+SourceProvider.acquire(SourceKey, Region, FrameKey): SampleLease?
+SourceProvider.invalidate(SourceKey)
+PressController(reducedMotion: Boolean = false)
+PressController.input(GlassInput, Region): Boolean
+PressController.advance(FrameKey): ScenePose
+PressController.cancel(CancelReason)
+Compose module io.github.batmancpu.mangoglass.compose.rememberGlassScene and Modifier.glassPress

@@ -7,6 +7,8 @@ import android.annotation.TargetApi
 /** One instance per control, called on the drawing thread. All coordinates in local px. */
 class GlassLens {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val deformation = Matrix()
+    private val matrixValues = FloatArray(9)
     private var optics: Optics? = null
     private var failed = false
 
@@ -16,8 +18,10 @@ class GlassLens {
              pose: Pose = Pose(), touchX: Float = bounds.centerX(), touchY: Float = bounds.centerY(),
              light: Float = 0f, opaque: Boolean = false, fallback: Int = 0xff30343b.toInt()): Boolean {
         if (bounds.isEmpty) return false
-        val cx = bounds.centerX()+pose.x
-        val cy = bounds.centerY()+pose.y
+        val safePose = pose.takeIf { listOf(it.x, it.y, it.along, it.across, it.angle).all(Float::isFinite) &&
+            it.along > 0f && it.across > 0f } ?: Pose()
+        val cx = bounds.centerX()+safePose.x
+        val cy = bounds.centerY()+safePose.y
         val w = bounds.width()/2
         val h = bounds.height()/2
         val r = radius.coerceIn(0f,minOf(w,h))
@@ -28,13 +32,25 @@ class GlassLens {
         canvas.save()
         try {
             canvas.translate(cx,cy)
-            canvas.rotate(pose.angle)
-            canvas.scale(pose.along,pose.across)
+            // Stretch along the drag axis while keeping an elongated control upright.
+            val angle = Math.toRadians(safePose.angle.toDouble())
+            val u = kotlin.math.cos(angle).toFloat()
+            val v = kotlin.math.sin(angle).toFloat()
+            val delta = safePose.along - safePose.across
+            matrixValues[0] = safePose.across + delta*u*u
+            matrixValues[1] = delta*u*v
+            matrixValues[2] = 0f
+            matrixValues[3] = delta*u*v
+            matrixValues[4] = safePose.across + delta*v*v
+            matrixValues[5] = 0f
+            matrixValues[6] = 0f; matrixValues[7] = 0f; matrixValues[8] = 1f
+            deformation.setValues(matrixValues)
+            canvas.concat(deformation)
             if (live && Build.VERSION.SDK_INT >= 33) {
                 try {
                     val effect = optics ?: Optics().also { optics=it }
                     paint.shader = effect.prepare(requireNotNull(backdrop), cx,cy,w,h,r,
-                        pose,touchX,touchY,light.coerceIn(0f,1f))
+                        safePose,touchX,touchY,light.coerceIn(0f,1f))
                     paint.color=Color.WHITE
                 } catch (_: IllegalArgumentException) { failed=true }
             }
@@ -54,8 +70,13 @@ class GlassLens {
             uniform float2 finger;
             uniform float radius;
             uniform float light;
-            float2 turn(float2 v) {
-                return float2(axis.x*v.x-axis.y*v.y,axis.y*v.x+axis.x*v.y);
+            float2 deform(float2 v) {
+                float2 perpendicular=float2(-axis.y,axis.x);
+                return axis*dot(axis,v)*stretch.x + perpendicular*dot(perpendicular,v)*stretch.y;
+            }
+            float2 normalToWindow(float2 v) {
+                float2 perpendicular=float2(-axis.y,axis.x);
+                return normalize(axis*dot(axis,v)/stretch.x + perpendicular*dot(perpendicular,v)/stretch.y);
             }
             half4 main(float2 p) {
                 float2 q=abs(p)-halfSize+radius;
@@ -63,10 +84,10 @@ class GlassLens {
                 float d=length(outside)+min(max(q.x,q.y),0.0)-radius;
                 float2 n=length(outside)>0.001 ? normalize(outside) :
                     (q.x>q.y ? float2(1,0) : float2(0,1));
-                n=turn(n*sign(p));
+                n=normalToWindow(n*sign(p) + float2(0.00001));
                 float size=min(halfSize.x,halfSize.y);
                 float t=clamp(-d/max(1.0,size*0.35),0.0,1.0);
-                float2 pos=center+turn(p*stretch);
+                float2 pos=center+deform(p);
                 float2 uv=pos-n*(4.0*t*(1.0-t)*size*(0.09+0.08*light));
                 half4 color=source.eval(uv);
                 float rim=(1.0-smoothstep(0.0,1.6,-d))*(0.20+0.15*dot(n,float2(-0.6,-0.8)));
@@ -89,3 +110,9 @@ class GlassLens {
         }
     }
 }
+
+/** A host-owned shader already mapped into window coordinates. */
+abstract class ShaderSampleLease(
+    key: SourceKey, frame: FrameKey, extent: Region, windowToSource: SceneTransform,
+    val shader: Shader,
+) : SampleLease(key, frame, extent, windowToSource, Mode.Refractive)
