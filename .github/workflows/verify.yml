@@ -30,11 +30,6 @@ jobs:
           name: mango-glass-aar
           path: glass/build/outputs/aar/glass-release.aar
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: mango-glass-lab-debug
-          path: demo/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
   device:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -72,6 +67,11 @@ jobs:
             bash scripts/capture-video.sh
             sha256sum demo/build/outputs/apk/debug/demo-debug.apk
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs demo/build/outputs/apk/debug/demo-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mango-glass-lab-debug
+          path: demo/build/outputs/apk/debug/demo-debug.apk
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -124,3 +124,30 @@ jobs:
           for i in range(0,len(data),1500):
               print('MANGO_E6_REVIEW '+data[i:i+1500])
           PYTHON
+  audit-prior-downloads:
+    needs: [library, device]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0'
+      - name: Verify previously downloadable lab APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for id in 17369707326 17383759308 17384903030; do
+            dir="$RUNNER_TEMP/audit-$id"
+            mkdir -p "$dir"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$dir/archive.zip"
+            unzip -q "$dir/archive.zip" -d "$dir/files"
+            mapfile -t apks < <(find "$dir/files" -name '*.apk')
+            test "${#apks[@]}" -eq 1
+            echo "Artifact $id"
+            sha256sum "${apks[0]}"
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "${apks[0]}"
+          done
