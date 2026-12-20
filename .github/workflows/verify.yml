@@ -50,12 +50,17 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platforms;android-35 build-tools;35.0.0'
+      - name: Enable KVM for the emulator
+        run: |
+          test -c /dev/kvm
+          sudo chmod 666 /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           arch: x86_64
           target: google_apis
           disable-animations: true
+          disable-linux-hw-accel: false
           script: |
             gradle :demo:connectedDebugAndroidTest --stacktrace
             adb shell am start -n io.github.batmancpu.mangoglass.lab/.LabActivity
