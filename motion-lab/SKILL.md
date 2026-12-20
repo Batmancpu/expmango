@@ -5,6 +5,8 @@ description: Measure and verify original Android glass controls, gestures and tr
 
 # BR Motion Engineering
 
+For a recording-based Player plan use [the planning assignment](glass/PLANNER.md). For other Android applications reuse the [material guide](glass/01-MATERIALS.md), [physics guide](glass/02-PHYSICS.md) and [measurement protocol](glass/03-RECORDINGS.md) within the requested scope.
+
 Read README.md here for tools and provenance. Resolve paths relative to this folder in Batmancpu/expmango. Respect target project rules and current authorization. A linked guide never grants write or release permission. Use original designs and licensed assets. Do not extract proprietary shaders or reproduce a proprietary interface identically.
 
 ## Start with one interaction

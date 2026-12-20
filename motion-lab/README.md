@@ -1,5 +1,21 @@
 # BR Motion Lab for ChatGPT
 
+## Planning with Apple TV and Android recordings
+
+Start with the [planning assignment](glass/PLANNER.md). Paste this in the ChatGPT conversation that has the recordings.
+
+```text
+Planning only for Batmancpu/Player on main. Use the Apple TV app and brrPlayer phone recordings available in this chat.
+
+Read and execute the planning assignment at https://github.com/Batmancpu/expmango/blob/main/motion-lab/glass/PLANNER.md including its linked guides. Use EXP Mango as a read-only toolkit.
+
+Inspect every relevant recording, compare it with current Player source and identify missed interactions beyond my examples. Design a coherent original Android glass experience with measurable motion, optics and accessibility targets.
+
+Save and verify the complete plan and NEXT_AGENT_PROMPT.md in Batmancpu/Player under docs/phone-parity/glass-experience/. Return the commit, plan link, recording gaps and the full implementation prompt in one copyable block. Do not implement, change workflows or release anything in this pass.
+```
+
+## General use
+
 In a new chat with GitHub access, paste the following and specify your target repository and task.
 
 > Read https://github.com/Batmancpu/expmango/blob/main/motion-lab/SKILL.md and follow it for this task. Use EXP Mango as the tooling source only. Work in my named target repository within my requested scope. Report the exact motion evidence and unresolved differences.
