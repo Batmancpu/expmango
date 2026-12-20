@@ -25,6 +25,7 @@ dependencies {
     implementation(project(":glass"))
     implementation(project(":glass-compose"))
     implementation("androidx.compose.foundation:foundation:1.7.6")
+    implementation("androidx.compose.animation:animation-core:1.7.6")
     implementation("androidx.compose.ui:ui:1.7.6")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
