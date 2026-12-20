@@ -9,11 +9,12 @@ width=${size%x*}
 height=${size#*x}
 x=$((width / 2))
 y=$((height * 45 / 100))
+adb shell rm -f /sdcard/mango-gesture.mp4
 adb shell screenrecord --time-limit 8 /sdcard/mango-gesture.mp4 &
 recorder=$!
 sleep 2
 adb shell input swipe "$x" "$y" "$((x + width / 8))" "$((y + height / 10))" 1600
-wait "$recorder"
-adb pull /sdcard/mango-gesture.mp4 lab-gesture.mp4
+wait "$recorder" || echo "screenrecord exited nonzero; validating captured file"
+bash scripts/pull-recording.sh /sdcard/mango-gesture.mp4 lab-gesture.mp4
 test -s lab-rest.png
 test -s lab-gesture.mp4

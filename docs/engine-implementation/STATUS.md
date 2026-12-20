@@ -72,3 +72,5 @@ E4 CI 50630896601 failed on an unavailable activity opt-in annotation. Removed i
 E4 library compilation and unit checks passed in 50631155654. Device test found the range label on a separate ancestor from the adjustable semantics. Move the host modifier onto the actual control and reverify accessibility.
 
 E4 visual review found the segment host expanded to the available screen height. Constrain it to 48 dp and verify rendered bounds and sheet capture.
+
+Capture scripts now retry and validate finalized MP4 files after emulator recorder exit. The previous device run passed tests but failed transient recording transfer.

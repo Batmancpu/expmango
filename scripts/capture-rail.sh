@@ -28,6 +28,7 @@ PY
 }
 read -r x y < <(node_center 'Toggle collapse')
 adb exec-out screencap -p > lab-rail-rest.png
+adb shell rm -f /sdcard/mango-rail.mp4
 adb shell screenrecord --time-limit 12 /sdcard/mango-rail.mp4 &
 recorder=$!
 sleep 1
@@ -42,6 +43,6 @@ sleep 2
 adb shell input text 'synthetic'
 adb exec-out screencap -p > lab-rail-search.png
 adb shell input keyevent KEYCODE_BACK
-wait "$recorder"
-adb pull /sdcard/mango-rail.mp4 lab-rail.mp4
+wait "$recorder" || echo "screenrecord exited nonzero; validating captured file"
+bash scripts/pull-recording.sh /sdcard/mango-rail.mp4 lab-rail.mp4
 test -s lab-rail.mp4

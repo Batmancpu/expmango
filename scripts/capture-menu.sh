@@ -30,6 +30,7 @@ PYCODE
 size=$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr -d '\r')
 w=${size%x*}
 h=${size#*x}
+adb shell rm -f /sdcard/mango-menu.mp4
 adb shell screenrecord --time-limit 9 /sdcard/mango-menu.mp4 &
 recorder=$!
 sleep 2
@@ -38,6 +39,6 @@ sleep 1
 adb shell input swipe "$((w*75/100))" "$((h*60/100))" "$((w*75/100))" "$((h*35/100))" 700
 sleep 1
 adb shell input keyevent KEYCODE_BACK
-wait "$recorder"
-adb pull /sdcard/mango-menu.mp4 lab-menu.mp4
+wait "$recorder" || echo "screenrecord exited nonzero; validating captured file"
+bash scripts/pull-recording.sh /sdcard/mango-menu.mp4 lab-menu.mp4
 test -s lab-menu.mp4

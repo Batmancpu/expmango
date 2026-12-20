@@ -70,11 +70,6 @@ jobs:
             bash scripts/capture-controls.sh
             sha256sum demo/build/outputs/apk/debug/demo-debug.apk
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs demo/build/outputs/apk/debug/demo-debug.apk
-            java scripts/ReviewImage.java lab-controls-sheet.png /tmp/controls-review.jpg
-            echo MANGO_REVIEW_JPEG_BEGIN
-            base64 -w0 /tmp/controls-review.jpg
-            echo
-            echo MANGO_REVIEW_JPEG_END
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -16,6 +16,7 @@ print((x+r)//2,(y+b)//2)
 PY
 )
 adb exec-out screencap -p > lab-controls-rest.png
+adb shell rm -f /sdcard/mango-controls.mp4
 adb shell screenrecord --time-limit 7 /sdcard/mango-controls.mp4 &
 pid=$!
 sleep 1
@@ -30,6 +31,6 @@ done
 [[ "$ready" == true ]] || { echo 'Control sheet did not open' >&2; exit 1; }
 adb exec-out screencap -p > lab-controls-sheet.png
 adb shell input keyevent KEYCODE_BACK
-wait "$pid"
-adb pull /sdcard/mango-controls.mp4 lab-controls.mp4
+wait "$pid" || echo "screenrecord exited nonzero; validating captured file"
+bash scripts/pull-recording.sh /sdcard/mango-controls.mp4 lab-controls.mp4
 test -s lab-controls.mp4
