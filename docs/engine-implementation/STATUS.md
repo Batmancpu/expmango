@@ -66,3 +66,5 @@ Rail drag preview source ac506ae and source-off negative test be46020 passed lib
 
 2026-12-20 · E3 pin 58063ee4156666e13d2b948da2bd4fcad20bc693 passed [library and device CI](https://github.com/Batmancpu/expmango/actions/runs/50623859646). Player B3 consumes this immutable revision.
 E4 adds range, toggle, segment, sheet and shared crop primitives with a control lab and cancellation tests. Exact-head library, device and rendered sequence verification pending.
+
+E4 CI 50630896601 failed on an unavailable activity opt-in annotation. Removed it and will reverify library and device.

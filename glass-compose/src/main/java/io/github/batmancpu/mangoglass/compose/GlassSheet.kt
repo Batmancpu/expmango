@@ -1,6 +1,5 @@
 package io.github.batmancpu.mangoglass.compose
 
-import androidx.activity.ExperimentalActivityApi
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -73,7 +72,6 @@ fun Modifier.glassSurface(scene: GlassSceneState, source: SourceKey, id: Long,
 }
 
 /** A modal in the host window. Nested children receive scroll after the sheet expands. */
-@OptIn(ExperimentalActivityApi::class)
 @Composable
 fun GlassSheet(scene: GlassSceneState, source: SourceKey, id: Long, title: String,
     onDismiss: () -> Unit, childCanScrollBackward: () -> Boolean,
