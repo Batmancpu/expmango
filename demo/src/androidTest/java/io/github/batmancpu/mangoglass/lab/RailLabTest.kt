@@ -28,7 +28,23 @@ class RailLabTest {
             val node=generateSequence(find(label)) { it.parent }.take(5).firstOrNull { it.isClickable }
             assertTrue("Click $label",node?.performAction(AccessibilityNodeInfo.ACTION_CLICK)==true)
         }
-        ActivityScenario.launch(RailLabActivity::class.java).use {
+        ActivityScenario.launch(RailLabActivity::class.java).use { scenario ->
+            fun live(expected: Boolean) {
+                if (android.os.Build.VERSION.SDK_INT < 33) return
+                var observed=false
+                repeat(120) {
+                    scenario.onActivity { observed=it.glassScene?.lastRenderLive == expected }
+                    if (!observed) Thread.sleep(30)
+                }
+                assertTrue("Rail source live=$expected",observed)
+            }
+            // Wait for actual layout and rendering before disabling the source.
+            find("Home")
+            live(true)
+            scenario.onActivity { it.sourceEnabled=false }
+            live(false)
+            scenario.onActivity { it.sourceEnabled=true }
+            live(true)
             click("Toggle collapse"); Thread.sleep(500)
             click("Toggle collapse"); Thread.sleep(500)
             click("Open search")

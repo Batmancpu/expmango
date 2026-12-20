@@ -38,10 +38,13 @@ import io.github.batmancpu.mangoglass.compose.*
 
 /** Offline rail, scroll and editor fixture. All coordinates are measured in window pixels. */
 class RailLabActivity : ComponentActivity() {
+    @Volatile internal var glassScene: GlassSceneState? = null
+    internal var sourceEnabled by mutableStateOf(true)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             val scene=rememberGlassHost(19)
+            SideEffect { glassScene=scene }
             val density=LocalDensity.current
             val key=SourceKey(19,1)
             var window by remember { mutableStateOf<Region?>(null) }
@@ -83,7 +86,7 @@ class RailLabActivity : ComponentActivity() {
             Box(Modifier.fillMaxSize().onGloballyPositioned {
                 val p=it.positionInWindow(); window=Region(p.x,p.y,p.x+it.size.width,p.y+it.size.height)
             }) {
-                Box(Modifier.fillMaxSize().glassSource(scene,key)) {
+                Box(Modifier.fillMaxSize().then(if (sourceEnabled) Modifier.glassSource(scene,key) else Modifier)) {
                 Canvas(Modifier.fillMaxSize()) {
                     drawRect(Color(0xff182644))
                     val step=24.dp.toPx()
