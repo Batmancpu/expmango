@@ -56,10 +56,34 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: gradle :demo:connectedDebugAndroidTest --stacktrace
+          script: |
+            gradle :demo:connectedDebugAndroidTest --stacktrace
+            adb shell am start -n io.github.batmancpu.mangoglass.lab/.LabActivity
+            sleep 3
+            adb exec-out screencap -p > lab-rest.png
+            adb shell screenrecord --time-limit 8 /sdcard/mango-gesture.mp4 &
+            recorder=$!
+            sleep 2
+            adb shell wm size
+            size=$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+')
+            width=${size%x*}
+            height=${size#*x}
+            x=$((width / 2))
+            y=$((height * 45 / 100))
+            adb shell input swipe "$x" "$y" "$((x + width / 8))" "$((y + height / 10))" 1600
+            wait "$recorder" || true
+            adb pull /sdcard/mango-gesture.mp4 lab-gesture.mp4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mango-lab-device-results
           path: demo/build/outputs/androidTest-results/
           if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mango-lab-rendered-sequence
+          path: |
+            lab-rest.png
+            lab-gesture.mp4
+          if-no-files-found: error
