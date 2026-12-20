@@ -80,3 +80,5 @@ E4 passed library and API 35 device checks at 131dd4e610a0caff8f3999dac6fc5a3b18
 E5 implementation adds generation-guarded source registration and provider storage, held-control artwork replacement tests and a four-frame lab capture. Exact-head verification and lab download are pending.
 
 E5 passed [library and device verification](https://github.com/Batmancpu/expmango/actions/runs/50670877608) at b52b03a62e2000b8580234b6fa74f24bb6eb6376. Reviewed the four compositor frames for held artwork replacement. The [lab APK](https://github.com/Batmancpu/expmango/actions/runs/50670877608/artifacts/17383759308) has SHA-256 2dc5e93d216edcf9c5649c4dd76799ef802bf82c2cdc56a2538fbe86c62e39fb and debug certificate SHA-256 7c2200d9a8a8309947330ff5adc0f44150329e0e44a89efc8fc572a34d9e1c2f. Debug signing is runner-specific. Player B5 pins b52b03a62e2000b8580234b6fa74f24bb6eb6376.
+
+E6 adds the versioned video pose packet, generation gate, GLES 2D/external shader contract and synthetic video lab with Canvas-coordinate versus GL sample tests. Device conformance and rendered review pending.
