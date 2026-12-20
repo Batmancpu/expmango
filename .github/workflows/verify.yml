@@ -97,3 +97,16 @@ jobs:
             lab-controls-sheet.png
             lab-scene-*.png
           if-no-files-found: error
+      - name: Review rendered scene replacement
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          frames=(lab-scene-before.png lab-scene-held.png lab-scene-replaced.png lab-scene-released.png)
+          java scripts/EmitGlassReview.java /tmp/mango-scene-review.jpg "${frames[@]}"
+          python3 - <<'PYTHON'
+          import base64
+          data=base64.b64encode(open('/tmp/mango-scene-review.jpg','rb').read()).decode()
+          for i in range(0,len(data),1500):
+              print('MANGO_E5_REVIEW '+data[i:i+1500])
+          PYTHON
