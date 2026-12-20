@@ -21,7 +21,7 @@ android {
 }
 dependencies {
     val mangoVersion = providers.gradleProperty("mangoVersion").orElse("0.8.0").get()
-    implementation("io.github.batmancpu.mangoglass:glass-compose:$" + "{mangoVersion}")
+    implementation("io.github.batmancpu.mangoglass:glass-compose:" + mangoVersion)
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.compose.foundation:foundation:1.7.6")
     testImplementation("junit:junit:4.13.2")
