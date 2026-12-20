@@ -67,6 +67,7 @@ jobs:
             bash scripts/gradle-retry.sh :demo:connectedDebugAndroidTest --stacktrace
             bash scripts/capture-lab.sh
             bash scripts/capture-rail.sh
+            bash scripts/capture-controls.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -88,4 +89,7 @@ jobs:
             lab-rail-compact.png
             lab-rail-search.png
             lab-rail-tree.xml
+            lab-controls.mp4
+            lab-controls-rest.png
+            lab-controls-sheet.png
           if-no-files-found: error

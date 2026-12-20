@@ -63,3 +63,6 @@ E3 run 50619193649 failed demo compilation because the lab lacked the activity-c
 ## 2026-12-20 · E3 device verification
 
 Rail drag preview source ac506ae and source-off negative test be46020 passed library and API 35 device checks [50622290266](https://github.com/Batmancpu/expmango/actions/runs/50622290266). Reviewed [rail recording](https://github.com/Batmancpu/expmango/actions/runs/50622290266/artifacts/17363938577) and downloaded [debug lab](https://github.com/Batmancpu/expmango/actions/runs/50622290266/artifacts/17364338599). The lab verifies live, missing and restored source. Physical device timing remains unknown. A subsequent API adjustment exposes host cell semantics and selected state for the Player navigation adapter; reverify before pinning.
+
+2026-12-20 · E3 pin 58063ee4156666e13d2b948da2bd4fcad20bc693 passed [library and device CI](https://github.com/Batmancpu/expmango/actions/runs/50623859646). Player B3 consumes this immutable revision.
+E4 adds range, toggle, segment, sheet and shared crop primitives with a control lab and cancellation tests. Exact-head library, device and rendered sequence verification pending.
