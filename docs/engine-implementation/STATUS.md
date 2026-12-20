@@ -74,3 +74,5 @@ E4 library compilation and unit checks passed in 50631155654. Device test found 
 E4 visual review found the segment host expanded to the available screen height. Constrain it to 48 dp and verify rendered bounds and sheet capture.
 
 Capture scripts now retry and validate finalized MP4 files after emulator recorder exit. The previous device run passed tests but failed transient recording transfer.
+
+E4 passed library and API 35 device checks at 131dd4e610a0caff8f3999dac6fc5a3b18b8f6ef in [50634888395](https://github.com/Batmancpu/expmango/actions/runs/50634888395). Reviewed the [rendered control and sheet sequence](https://github.com/Batmancpu/expmango/actions/runs/50634888395/artifacts/17370180774). Downloaded the [lab APK](https://github.com/Batmancpu/expmango/actions/runs/50634888395/artifacts/17369707326), SHA-256 f00f751cdc0bf0c9094715253ad7b4684d740f747a2cb4e4f998affab9ec5ba5, debug certificate SHA-256 6149ef53562c08f43a9908a7ba36ce7f081522eb028768ca3ff00a9638841bb5. Player B4 pins this exact revision. Debug certificates are runner-specific.
