@@ -3,9 +3,22 @@ set -euo pipefail
 adb install -r demo/build/outputs/apk/debug/demo-debug.apk
 adb shell am start -W -n io.github.batmancpu.mangoglass.lab/.MenuLabActivity
 sleep 3
+# Wait for Compose's accessibility nodes, which can lag ActivityManager's launch result.
+ready=false
+for attempt in $(seq 1 12); do
+    adb shell uiautomator dump /sdcard/mango-menu-tree.xml >/dev/null 2>&1 || true
+    adb pull /sdcard/mango-menu-tree.xml lab-menu-tree.xml >/dev/null 2>&1 || true
+    if [[ -f lab-menu-tree.xml ]] && grep -q 'Open menu' lab-menu-tree.xml; then
+        ready=true
+        break
+    fi
+    sleep 2
+done
+if [[ "$ready" != true ]]; then
+    echo "Menu accessibility tree did not become ready" >&2
+    exit 1
+fi
 adb exec-out screencap -p > lab-menu-rest.png
-adb shell uiautomator dump /sdcard/mango-menu-tree.xml >/dev/null
-adb pull /sdcard/mango-menu-tree.xml lab-menu-tree.xml
 read -r menu_x menu_y < <(python3 - <<'PYCODE'
 import re, xml.etree.ElementTree as ET
 root = ET.parse("lab-menu-tree.xml").getroot()

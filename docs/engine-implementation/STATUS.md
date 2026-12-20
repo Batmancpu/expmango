@@ -44,3 +44,5 @@ Run 50611900067 reached the menu action and exposed a second Compose accessibili
 E2 capture review showed a visual gap in source glyph handoff. Added the source-content slot and a bounded Regular material with outside shadow and a binomial diffusion kernel for menu surfaces. The next device run must validate AGSL execution and inspect the revised sequence.
 
 E2 source integration adds an API 33 display-list host and bounded RenderEffect sampling adapter. The demo now records its actual base Compose canvas, with floating controls outside the source. This avoids per-frame bitmap readback. Hardware execution, source movement and fallback require verification on the next head.
+
+Run 50612463781 passed the previous menu tests. Run 50612573447 passed library checks and device assertions but the capture started before Compose accessibility was ready. The capture now waits for the actual trigger node. The latest head adds recorded-source integration and requires fresh device validation.
