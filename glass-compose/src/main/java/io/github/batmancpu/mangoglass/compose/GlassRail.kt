@@ -30,7 +30,10 @@ import io.github.batmancpu.mangoglass.*
 fun GlassRail(
     scene: GlassSceneState, source: SourceKey, id: Long, pose: RailPose,
     onSelect: (Long) -> Unit, modifier: Modifier = Modifier,
-    onPreview: (Float?) -> Unit = {}, cell: @Composable BoxScope.(Long, Boolean) -> Unit,
+    onPreview: (Float?) -> Unit = {},
+    cellModifier: (Long) -> Modifier = { Modifier },
+    isSelected: (Long) -> Boolean = { it == pose.committed },
+    cell: @Composable BoxScope.(Long, Boolean) -> Unit,
 ) {
     var origin by remember { mutableStateOf(0f to 0f) }
     val lens = remember { GlassLens() }
@@ -144,8 +147,8 @@ fun GlassRail(
         val cells = pose.cells + listOfNotNull(pose.detached?.let { RailCell(RailPose.SEARCH_KEY,it) })
         cells.forEach { c ->
             key(c.key) {
-                Box(place(c.bounds).graphicsLayer { alpha=c.alpha }
-                    .then(if (c.alpha < .5f) Modifier.clearAndSetSemantics {} else Modifier.semantics { selected = c.key == pose.committed })
+                Box(place(c.bounds).graphicsLayer { alpha=c.alpha }.then(cellModifier(c.key))
+                    .then(if (c.alpha < .5f) Modifier.clearAndSetSemantics {} else Modifier.semantics { selected = isSelected(c.key) })
                     .then(if (c.alpha >= .5f) Modifier.railDrag(c.key) else Modifier)
                     .clickable(enabled=c.alpha >= .5f) { onSelect(c.key) }, contentAlignment = androidx.compose.ui.Alignment.Center) {
                     cell(c.key,false)

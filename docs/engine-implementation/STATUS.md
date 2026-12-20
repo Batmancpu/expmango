@@ -59,3 +59,7 @@ Mango E2 text-handoff correction 3b41f39321379c1f9dbedec8a44615e7da48c732 passed
 E3 adds measured rail collapse, visual bridge, committed selection, residual-only edge motion and single-editor handoff, Compose adapters and an offline rail lab. Added geometry, gap, edge decay and focus tests plus an instrumented lab. Compilation, device rendering, performance and capture review remain pending. Roll back to 3b41f39 if needed.
 
 E3 run 50619193649 failed demo compilation because the lab lacked the activity-compose dependency. The engine modules compiled. Added the explicit dependency; rerun all library and device gates.
+
+## 2026-12-20 · E3 device verification
+
+Rail drag preview source ac506ae and source-off negative test be46020 passed library and API 35 device checks [50622290266](https://github.com/Batmancpu/expmango/actions/runs/50622290266). Reviewed [rail recording](https://github.com/Batmancpu/expmango/actions/runs/50622290266/artifacts/17363938577) and downloaded [debug lab](https://github.com/Batmancpu/expmango/actions/runs/50622290266/artifacts/17364338599). The lab verifies live, missing and restored source. Physical device timing remains unknown. A subsequent API adjustment exposes host cell semantics and selected state for the Player navigation adapter; reverify before pinning.
