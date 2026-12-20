@@ -40,7 +40,8 @@ class MenuTrajectory(
             Region(out[0],out[1],out[2],out[3]) else if (first) anchor else destination
         val radius = if (first) lerp(anchor.radius, budRadius, smooth(u))
             else lerp(budRadius, destinationRadius, smooth(u))
-        val rows = smooth(((t-.52f)/.38f).coerceIn(0f,1f))
+        // Keep fixed-size text hidden until the destination contour nearly contains it.
+        val rows = smooth(((t-.86f)/.14f).coerceIn(0f,1f))
         return MenuPose(rect, radius.coerceIn(0f,rect.radius), rows)
     }
     private fun lerp(a: Float,b: Float,t: Float) = a+(b-a)*t

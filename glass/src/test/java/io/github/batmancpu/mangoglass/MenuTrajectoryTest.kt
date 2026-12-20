@@ -13,6 +13,9 @@ class MenuTrajectoryTest {
         assertEquals(anchor,path.at(0f).bounds)
         assertEquals(destination,path.at(1f).bounds)
         assertEquals(0f,path.at(.4f).rowsAlpha,0f)
+        assertEquals(0f,path.at(.85f).rowsAlpha,0f)
+        assertEquals(1f,path.at(1f).rowsAlpha,0f)
+        for (i in 1..100) assertTrue(path.at(i/100f).rowsAlpha >= path.at((i-1)/100f).rowsAlpha)
         for (i in 0..100) {
             val pose = path.at(i/100f)
             assertTrue(pose.bounds.valid)
