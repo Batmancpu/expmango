@@ -20,7 +20,14 @@ adb shell screenrecord --time-limit 7 /sdcard/mango-controls.mp4 &
 pid=$!
 sleep 1
 adb shell input tap "$x" "$y"
-sleep 2
+ready=false
+for i in $(seq 1 15); do
+  adb shell uiautomator dump /sdcard/control-tree.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/control-tree.xml /tmp/control-tree.xml >/dev/null 2>&1 || true
+  if grep -q 'Sheet content' /tmp/control-tree.xml; then ready=true; break; fi
+  sleep 1
+done
+[[ "$ready" == true ]] || { echo 'Control sheet did not open' >&2; exit 1; }
 adb exec-out screencap -p > lab-controls-sheet.png
 adb shell input keyevent KEYCODE_BACK
 wait "$pid"

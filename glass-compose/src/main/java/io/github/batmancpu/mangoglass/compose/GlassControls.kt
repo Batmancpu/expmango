@@ -147,7 +147,7 @@ fun GlassSegments(scene: GlassSceneState, source: SourceKey, id: Long, count: In
     val rtl=LocalLayoutDirection.current == LayoutDirection.Rtl
     var bounds by remember { mutableStateOf<Region?>(null) }
     var preview by remember { mutableStateOf<Float?>(null) }
-    Box(modifier.fillMaxWidth().heightIn(min=48.dp).onGloballyPositioned {
+    Box(modifier.fillMaxWidth().height(48.dp).onGloballyPositioned {
         val p=it.positionInWindow()
         if (it.size.width>0 && it.size.height>0) bounds=Region(p.x,p.y,p.x+it.size.width,p.y+it.size.height)
     }) {

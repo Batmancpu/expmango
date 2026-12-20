@@ -25,6 +25,9 @@ class ControlLabTest {
         }
         ActivityScenario.launch(ControlLabActivity::class.java).use {
             find("Control lab")
+            val segmentBounds=android.graphics.Rect().also { find("One").getBoundsInScreen(it) }
+            val rootBounds=android.graphics.Rect().also { checkNotNull(ui.rootInActiveWindow).getBoundsInScreen(it) }
+            assertTrue("Segment stays within a compact control",segmentBounds.height()<rootBounds.height()/3)
             val volume=generateSequence(find("Volume control")) { it.parent }.take(4)
                 .firstOrNull { it.actionList.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS) }
                 ?: error("No adjustable range")

@@ -70,3 +70,5 @@ E4 adds range, toggle, segment, sheet and shared crop primitives with a control 
 E4 CI 50630896601 failed on an unavailable activity opt-in annotation. Removed it and will reverify library and device.
 
 E4 library compilation and unit checks passed in 50631155654. Device test found the range label on a separate ancestor from the adjustable semantics. Move the host modifier onto the actual control and reverify accessibility.
+
+E4 visual review found the segment host expanded to the available screen height. Constrain it to 48 dp and verify rendered bounds and sheet capture.
