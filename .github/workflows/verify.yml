@@ -24,7 +24,7 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platforms;android-35 build-tools;35.0.0'
-      - run: gradle :glass:testDebugUnitTest :glass:assembleRelease :glass:lintDebug :glass-compose:assembleRelease :glass-compose:lintDebug :demo:assembleDebug :demo:assembleDebugAndroidTest :demo:lintDebug --stacktrace
+      - run: bash scripts/gradle-retry.sh :glass:testDebugUnitTest :glass:assembleRelease :glass:lintDebug :glass-compose:assembleRelease :glass-compose:lintDebug :demo:assembleDebug :demo:assembleDebugAndroidTest :demo:lintDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: mango-glass-aar
@@ -62,7 +62,7 @@ jobs:
           disable-animations: true
           disable-linux-hw-accel: false
           script: |
-            gradle :demo:connectedDebugAndroidTest --stacktrace
+            bash scripts/gradle-retry.sh :demo:connectedDebugAndroidTest --stacktrace
             bash scripts/capture-lab.sh
             bash scripts/capture-menu.sh
       - uses: actions/upload-artifact@v4
