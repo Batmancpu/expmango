@@ -8,6 +8,10 @@ Resolve this folder in Batmancpu/expmango at the revision supplied by the owner.
 
 Read Batmancpu/Player main, AGENTS.md, relevant current context, handoff, visual contracts, implementation ledgers, active code, test fixtures, workflows and release state. Record the SHA, version and any parallel changes. Keep EXP Mango, brrMusic and Liquid read-only. Do not interrupt another agent. The current task authorizes planning documents in Player only. No app, build, CI configuration, publishing, plugin or signing changes. Use the repository’s required short context entries for documentation where applicable.
 
+## Repository ownership
+
+Read [the engine roadmap](../../ENGINE.md) and inspect the current glass module. EXP Mango is the central Android engine. In 04-ENGINEERING.md and 05-WORK.md explicitly divide reusable implementation in Batmancpu/expmango from integration in Batmancpu/Player. Define public APIs, dependencies, version pinning, sample host, acceptance, migration and rollback. The future implementation prompt must name both repositories and avoid copying the engine into Player. Planning writes remain confined to Player.
+
 ## Produce evidence before prescribing changes
 
 - Inspect all available relevant recordings in this chat. Use the recording guide to create an interval index, then study the transitions at full temporal resolution where available. Include surprising behaviors and omissions beyond the owner's examples. Use timestamps and confidence. No private images, personal information or copied Apple assets in the repository.

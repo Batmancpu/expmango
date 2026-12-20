@@ -1,34 +1,30 @@
-# expBoard 🥭
+# Mango Glass
 
-A small, local-first Android keyboard experiment focused on **fast Hinglish typing, adaptive vocabulary and privacy**.
+Reusable Android rendering and interaction library. Experimental source preview. No application, IME, signing, network permission or auto-publishing. [Engine roadmap](ENGINE.md) · [Motion Lab](motion-lab/README.md) · [Planning assignment](motion-lab/glass/PLANNER.md) · [Agent handoff](PROMPT.md)
 
-## v0.1 capabilities
+## Consume in another Android project
 
-- Android InputMethodService
-- minimal dark/iOS-inspired UI
-- liquid-glass-inspired mango app icon
-- in-memory prefix trie
-- English + Hinglish vocabulary
-- personal word learning
-- bigram learning
-- conservative typo correction
-- suggestion strip
-- lightweight glide/swipe decoding
-- last-correction undo
-- app/field-aware privacy rules
-- asynchronous persistence
-- no network permission
-- no persistent background service
-- no heavyweight model on the keystroke path
+Pin a reviewed revision of Batmancpu/expmango as a Git submodule at vendor/mangoglass. In the host settings.gradle.kts add
 
-## Performance philosophy
+```kotlin
+include(":mangoGlass")
+project(":mangoGlass").projectDir = file("vendor/mangoglass/glass")
+```
 
-expBoard deliberately chooses **instant deterministic behavior over slower "AI" behavior**.
+Provide compatible Android library and Kotlin Android plugins in the host root (see this repo's build.gradle.kts). Add implementation(project(":mangoGlass")) in the app dependencies. Initialize submodules in CI. Alternatively use a verified glass-release.aar and Kotlin runtime in your host. Preserve LICENSE. No published Maven coordinate yet.
 
-Typing does not wait for:
-- a neural model;
-- disk I/O;
-- network;
-- background analysis.
+## Draw in a View
 
-Vocabulary and phrase learning happen asynchronously while the IME is alive. A future small local model can analyze accumulated text and improve the dictionary in the background, but it must remain off the synchronous key path unless real-device benchmarks prove otherwise.
+Import io.github.batmancpu.mangoglass.* and android.graphics.*. Keep one GlassLens per control. Example inside onDraw with an app-owned, canvas-aligned BitmapShader called background and a RectF called cell.
+
+```kotlin
+val pose = pressPose(cell.height()/2f, dx, dy, isPressed)
+val refracting = lens.draw(canvas, cell, cell.height()/2f, background,
+    pose, fingerX, fingerY, if (isPressed) 1f else 0f)
+```
+
+This minimal example uses the direct target for a round button. For elastic settling retain a Spring per translation and scale channel and step with elapsed seconds until at rest. Do not rotate elongated fields with the drag. Draw glyphs separately, keep touch bounds fixed, handle cancel and invalidate while changing. The host owns touch, accessibility, content capture, shader mapping and lifecycle. Never capture the control inside its own source. Release the lens with its source when leaving the screen. A static bitmap demonstrates optics only. A null source or opaque mode selects a solid fill. Hardware RuntimeShader requires API 33+. Verify the returned mode and actual pixels.
+
+Run Gradle 8.11.1 with JDK 17 and Android SDK 35 using `gradle :glass:testDebugUnitTest :glass:assembleRelease :glass:lintDebug`. Motion Lab is development tooling only. Its MIT upstream notices remain with each source.
+
+The former keyboard project is preserved in [Git history](https://github.com/Batmancpu/expmango/tree/fa39ebc7ecf3ce0d7168b3d7ae9d4fc4689979fa). Do not install historical APKs as this library.

@@ -7,7 +7,7 @@ Start with the [planning assignment](glass/PLANNER.md). Paste this in the ChatGP
 ```text
 Planning only for Batmancpu/Player on main. Use the Apple TV app and brrPlayer phone recordings available in this chat.
 
-Read and execute the planning assignment at https://github.com/Batmancpu/expmango/blob/main/motion-lab/glass/PLANNER.md including its linked guides. Use EXP Mango as a read-only toolkit.
+Read and execute the planning assignment at https://github.com/Batmancpu/expmango/blob/main/motion-lab/glass/PLANNER.md including its linked guides. Inspect EXP Mango as the central reusable Android engine. Plan shared code there and integration in Player. Keep EXP Mango read-only during planning.
 
 Inspect every relevant recording, compare it with current Player source and identify missed interactions beyond my examples. Design a coherent original Android glass experience with measurable motion, optics and accessibility targets.
 
