@@ -24,3 +24,5 @@ Library build, lint, demo compilation and host checks passed in 50605478673.
 Earlier device run 50605127509 failed before tests. Logs show /dev/kvm was unavailable to the runner user and the action started with -accel off, which the emulator rejected. Enable KVM explicitly as Player CI does and require hardware acceleration. Rerun device and inspect captured sequence. No rendered acceptance or pin yet.
 
 Run 50606414375 passed the actual PreviewHostTest on API 35 with KVM, including the missing-source negative control. The post-test capture failed because the test runner removed the lab app. Reinstall the debug APK before launching the capture session. Re-run and inspect the resulting video and still.
+
+Run 50607080103 passed device assertions and launched the lab. Capture failed because the emulator action executes each script line in a separate shell, losing variables and background process ownership. Move capture into a single Bash script. Next verify and inspect the recorded sequence.

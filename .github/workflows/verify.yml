@@ -63,22 +63,7 @@ jobs:
           disable-linux-hw-accel: false
           script: |
             gradle :demo:connectedDebugAndroidTest --stacktrace
-            adb install -r demo/build/outputs/apk/debug/demo-debug.apk
-            adb shell am start -W -n io.github.batmancpu.mangoglass.lab/.LabActivity
-            sleep 3
-            adb exec-out screencap -p > lab-rest.png
-            adb shell screenrecord --time-limit 8 /sdcard/mango-gesture.mp4 &
-            recorder=$!
-            sleep 2
-            adb shell wm size
-            size=$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+')
-            width=${size%x*}
-            height=${size#*x}
-            x=$((width / 2))
-            y=$((height * 45 / 100))
-            adb shell input swipe "$x" "$y" "$((x + width / 8))" "$((y + height / 10))" 1600
-            wait "$recorder" || true
-            adb pull /sdcard/mango-gesture.mp4 lab-gesture.mp4
+            bash scripts/capture-lab.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
