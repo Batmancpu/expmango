@@ -59,15 +59,27 @@ interface SourceProvider {
     fun invalidate(key: SourceKey)
 }
 
+/** Owner-thread storage. Late results and disposals cannot replace a newer generation. */
+internal class GenerationStore<T : Any> {
+    private val entries = mutableMapOf<Long, Pair<SourceKey, T?>>()
+    fun put(key: SourceKey, value: T) {
+        val current = entries[key.id]?.first
+        if (current != null && key.generation < current.generation) return
+        entries[key.id] = key to value
+    }
+    fun get(key: SourceKey): T? = entries[key.id]?.takeIf { it.first == key }?.second
+    fun remove(key: SourceKey) {
+        if (entries[key.id]?.first == key) entries[key.id] = key to null
+    }
+}
+
 /** Validates registration and ownership before a host acquires a sample. */
 class SourceRegistry {
-    private val registrations = mutableMapOf<Long, SourceRegistration>()
-    fun register(source: SourceRegistration) { registrations[source.key.id] = source }
-    fun remove(key: SourceKey) {
-        if (registrations[key.id]?.key == key) registrations.remove(key.id)
-    }
+    private val registrations = GenerationStore<SourceRegistration>()
+    fun register(source: SourceRegistration) { registrations.put(source.key, source) }
+    fun remove(key: SourceKey) { registrations.remove(key) }
     fun resolve(key: SourceKey, control: Long, region: Region): SourceRegistration? {
-        val source = registrations[key.id] ?: return null
+        val source = registrations.get(key) ?: return null
         if (source.key != key || control in source.includedControls || !region.valid ||
             !source.extent.valid || source.windowToSource.inverse() == null) return null
         val corners = listOf(region.left to region.top, region.right to region.top,

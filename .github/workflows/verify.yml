@@ -68,6 +68,7 @@ jobs:
             bash scripts/capture-lab.sh
             bash scripts/capture-rail.sh
             bash scripts/capture-controls.sh
+            bash scripts/capture-scene-swap.sh
             sha256sum demo/build/outputs/apk/debug/demo-debug.apk
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs demo/build/outputs/apk/debug/demo-debug.apk
       - uses: actions/upload-artifact@v4
@@ -94,4 +95,5 @@ jobs:
             lab-controls.mp4
             lab-controls-rest.png
             lab-controls-sheet.png
+            lab-scene-*.png
           if-no-files-found: error

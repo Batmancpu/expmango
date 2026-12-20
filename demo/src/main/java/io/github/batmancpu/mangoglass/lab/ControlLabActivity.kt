@@ -29,7 +29,15 @@ class ControlLabActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val scene=rememberGlassHost(42)
-            val key=SourceKey(42,1)
+            var generation by remember { mutableLongStateOf(1L) }
+            var swapRequest by remember { mutableIntStateOf(0) }
+            LaunchedEffect(swapRequest) {
+                if (swapRequest > 0) {
+                    kotlinx.coroutines.delay(1200)
+                    generation++
+                }
+            }
+            val key=SourceKey(42,generation)
             var volume by remember { mutableFloatStateOf(.35f) }
             var enabled by remember { mutableStateOf(false) }
             var segment by remember { mutableIntStateOf(0) }
@@ -38,13 +46,13 @@ class ControlLabActivity : ComponentActivity() {
             Box(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().glassSource(scene,key)) {
                     Canvas(Modifier.fillMaxSize()) {
-                        drawRect(Color(0xff17253c))
+                        drawRect(if (generation % 2L == 1L) Color(0xff17253c) else Color(0xff512341))
                         val step=24.dp.toPx()
                         var y=0f; var row=0
                         while (y<size.height) {
                             var x=0f; var col=0
                             while (x<size.width) {
-                                drawRect(if ((row+col)%2==0) Color(0xff466aa8) else Color(0xff273e63),
+                                drawRect(if ((row+col)%2==0) (if (generation % 2L == 1L) Color(0xff466aa8) else Color(0xffc85c80)) else Color(0xff273e63),
                                     Offset(x,y),Size(step,step))
                                 x+=step; col++
                             }
@@ -64,6 +72,8 @@ class ControlLabActivity : ComponentActivity() {
                             BasicText(listOf("One","Two","Three")[i],style=TextStyle(color=if (active) Color.Cyan else Color.White))
                         }
                     }
+                    BasicText("Artwork $generation",style=TextStyle(color=Color.White))
+                    BasicText("Swap artwork",Modifier.clickable { swapRequest++ }.padding(12.dp),style=TextStyle(color=Color.White))
                     BasicText("Open sheet",Modifier.clickable { sheet=true }.padding(16.dp),style=TextStyle(color=Color.White))
                 }
                 if (sheet) GlassSheet(scene,key,54,"Control sheet",{ sheet=false },{ scroll.canScrollBackward }) {

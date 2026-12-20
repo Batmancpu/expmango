@@ -18,11 +18,11 @@ class NodeSampleLease(
 /** Owner-thread registry for display lists. No bitmap readback is performed. */
 @TargetApi(29)
 class NodeSourceProvider : SourceProvider {
-    private val nodes = mutableMapOf<SourceKey, NodeSource>()
-    fun register(key: SourceKey, source: NodeSource) { nodes[key] = source }
+    private val nodes = GenerationStore<NodeSource>()
+    fun register(key: SourceKey, source: NodeSource) { nodes.put(key, source) }
     override fun invalidate(key: SourceKey) { nodes.remove(key) }
     override fun acquire(key: SourceKey, regionPx: Region, frame: FrameKey): SampleLease? {
-        val source = nodes[key] ?: return null
+        val source = nodes.get(key) ?: return null
         val b = source.windowBounds
         if (!b.valid || !source.node.hasDisplayList() || regionPx.left < b.left || regionPx.top < b.top ||
             regionPx.right > b.right || regionPx.bottom > b.bottom) return null

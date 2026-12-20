@@ -44,4 +44,41 @@ class ControlLabTest {
             assertTrue(find("Open sheet").isVisibleToUser)
         }
     }
+    @Test fun artworkReplacesDuringHeldControl() {
+        val instrument=InstrumentationRegistry.getInstrumentation()
+        val ui=instrument.uiAutomation
+        fun locate(label: String): AccessibilityNodeInfo? {
+            fun walk(n: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+                if (n.text?.toString()==label || n.contentDescription?.toString()==label) return n
+                for (i in 0 until n.childCount) n.getChild(i)?.let(::walk)?.let { return it }
+                return null
+            }
+            return ui.rootInActiveWindow?.let(::walk)
+        }
+        fun await(label: String): AccessibilityNodeInfo {
+            repeat(200) { locate(label)?.let { return it }; Thread.sleep(50) }
+            error("Missing $label")
+        }
+        ActivityScenario.launch(ControlLabActivity::class.java).use {
+            await("Artwork 1")
+            val swap=await("Swap artwork")
+            assertTrue(swap.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            val bounds=android.graphics.Rect().also { await("Volume control").getBoundsInScreen(it) }
+            assertFalse(bounds.isEmpty)
+            val down=android.os.SystemClock.uptimeMillis()
+            fun touch(action: Int, x: Float) {
+                val e=android.view.MotionEvent.obtain(down,android.os.SystemClock.uptimeMillis(),
+                    action,x,bounds.exactCenterY(),0)
+                try { assertTrue(ui.injectInputEvent(e,true)) } finally { e.recycle() }
+            }
+            touch(android.view.MotionEvent.ACTION_DOWN,bounds.exactCenterX())
+            try {
+                touch(android.view.MotionEvent.ACTION_MOVE,bounds.right-4f)
+                await("Artwork 2")
+                assertNotNull(await("Volume control"))
+            } finally { touch(android.view.MotionEvent.ACTION_UP,bounds.right-4f) }
+            assertNotNull(await("Artwork 2"))
+        }
+    }
+
 }
