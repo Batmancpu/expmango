@@ -105,7 +105,15 @@ class MenuLabActivity : ComponentActivity() {
                             r.right-16f, (a.top-height-8f).coerceAtLeast(r.top+8f)+height)
                         val trigger = Region(a.centerX,a.top,a.right,a.bottom)
                         GlassMenu(scene,key,8,a,trigger,dest,with(density) { 24.dp.toPx() },
-                            open,"Menu", { open = false }, { owner = false }) {
+                            open,"Menu", { open = false }, { owner = false }, anchorContent = {
+                                Row(Modifier.fillMaxSize()) {
+                                    listOf("More","List").forEach { label ->
+                                        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                            BasicText(label, style = TextStyle(color = Color.White, fontSize = 14.sp))
+                                        }
+                                    }
+                                }
+                            }) {
                             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
                                 for (i in 1..30) {
                                     Box(Modifier.fillMaxWidth().height(48.dp).semantics { contentDescription = "Choose action $i" }.clickable {

@@ -47,7 +47,8 @@ fun GlassMenu(
     scene: GlassSceneState, source: SourceKey, id: Long,
     anchor: Region, trigger: Region, destination: Region, radiusPx: Float,
     expanded: Boolean, title: String, onDismiss: () -> Unit, onReturned: () -> Unit,
-    reducedMotion: Boolean = false, content: @Composable BoxScope.() -> Unit,
+    reducedMotion: Boolean = false, anchorContent: @Composable BoxScope.() -> Unit = {},
+    content: @Composable BoxScope.() -> Unit,
 ) {
     BackHandler(enabled = expanded, onBack = onDismiss)
     val progress = remember { Animatable(0f) }
@@ -112,6 +113,13 @@ fun GlassMenu(
             } finally { lease?.close() }
             clipPath(clip) { this@drawWithContent.drawContent() }
         }) {
+            // The source glyphs remain on the one moving shell until the rows take over.
+            Box(Modifier.offset {
+                androidx.compose.ui.unit.IntOffset((anchor.left-origin.first).toInt(), (anchor.top-origin.second).toInt())
+            }.size(with(density) { (anchor.right-anchor.left).toDp() },
+                with(density) { (anchor.bottom-anchor.top).toDp() })
+                .graphicsLayer { alpha = (1f-progress.value/.4f).coerceIn(0f,1f) }
+                .clearAndSetSemantics {}, content = anchorContent)
             Box(Modifier.offset {
                 androidx.compose.ui.unit.IntOffset((destination.left-origin.first).toInt(), (destination.top-origin.second).toInt())
             }.size(width, height).graphicsLayer { alpha = path.at(progress.value).rowsAlpha }

@@ -36,12 +36,16 @@ class MenuPilotTest {
             assertTrue(node("Open menu").performAction(AccessibilityNodeInfo.ACTION_CLICK))
             val action = node("Choose action 1")
             assertTrue(action.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            fun hasSelection(n: AccessibilityNodeInfo): Boolean {
+                if (n.text?.toString()?.contains("selected: Action 1") == true) return true
+                return (0 until n.childCount).any { n.getChild(it)?.let(::hasSelection) == true }
+            }
             var selected = false
             repeat(100) {
-                selected = automation.rootInActiveWindow?.findAccessibilityNodeInfosByText("selected: Action 1")?.isNotEmpty() == true
+                selected = automation.rootInActiveWindow?.let(::hasSelection) == true
                 if (!selected) Thread.sleep(50)
             }
-            assertTrue(selected)
+            assertTrue("The selected action must be reflected by the host", selected)
         }
     }
 }
