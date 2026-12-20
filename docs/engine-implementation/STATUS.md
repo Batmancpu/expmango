@@ -17,3 +17,5 @@ After GO fetch both heads, read both ledgers, run the two Python checks then gra
 
 ## 2026-12-20 · W10 / E0 start
 Player baseline 0ba6548976c97372e7acaf31de405548cd09647e, release v0.1.1580. Mango baseline 55041a6d04ea87430e9b5a9b68a5ffa98a74408d. Latest listed runs succeeded; no active runs in the inspected recent lists. Both host analysis suites passed (5 comparison cases, 2 timeline tests). Local Android SDK and Gradle unavailable. Added independent debug lab, mapped synthetic grid, source and fallback switches, frame count, initial API inventory and device test. Rendering and compilation await Actions. No engine pin accepted yet. Next: inspect exact-head Verify Mango Glass jobs and device result; inspect actual output before accepting E0. Rollback is 55041a6d04ea87430e9b5a9b68a5ffa98a74408d.
+
+E0 run 50604871161 failed library metadata validation because AndroidX was not enabled for the new instrumentation dependencies. Added the required Gradle property. Device run was still active at inspection. Next verify the corrected exact SHA.
