@@ -28,3 +28,13 @@ This minimal example uses the direct target for a round button. For elastic sett
 Run Gradle 8.11.1 with JDK 17 and Android SDK 35 using `gradle :glass:testDebugUnitTest :glass:assembleRelease :glass:lintDebug`. Motion Lab is development tooling only. Its MIT upstream notices remain with each source.
 
 The former keyboard project is preserved in [Git history](https://github.com/Batmancpu/expmango/tree/fa39ebc7ecf3ce0d7168b3d7ae9d4fc4689979fa). Do not install historical APKs as this library.
+
+## Lab
+
+The separate `demo` application uses synthetic pixels and no network or media permissions.
+Build with `gradle :demo:assembleDebug`. The Verify Mango Glass workflow uploads
+`mango-glass-lab-debug` as an Actions artifact. Its debug signer may differ between
+runs, so an in-place lab upgrade is not guaranteed. The production Player key is
+never used. Source and Mode select fallback independently. Clock pauses the grid.
+Use the source-off path as the negative control. Device rendering and screenshot
+inspection remain required for optical acceptance.

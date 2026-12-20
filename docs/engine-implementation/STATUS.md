@@ -4,7 +4,7 @@ Planning 2026-12-20. Baseline 422f361. Host analysis checks test_compare.py (fiv
 
 | ID | State | Missing proof |
 |---|---|---|
-| E0 | Pending | Standalone lab and real shader |
+| E0 | Implemented locally, verification pending | Standalone lab and real shader device evidence |
 | E1 | Pending | Controller, frame and mapping |
 | E2 | Pending | Pilot menu, component proof and first pin |
 | E3 | Pending | Rail, Search, edges |
@@ -14,3 +14,6 @@ Planning 2026-12-20. Baseline 422f361. Host analysis checks test_compare.py (fiv
 | E7 | Pending | Reproducible package and fresh independent consumer |
 
 After GO fetch both heads, read both ledgers, run the two Python checks then gradle :glass:testDebugUnitTest :glass:assembleRelease :glass:lintDebug in a compatible SDK environment. For each step append UTC date, SHA, mode, run URL, artifact ID, measurement, negative control, issues, published pin, matching Player batch, rollback pin and exact resume command. Keep compiled, rendered, inspected and verified separate.
+
+## 2026-12-20 · W10 / E0 start
+Player baseline 0ba6548976c97372e7acaf31de405548cd09647e, release v0.1.1580. Mango baseline 55041a6d04ea87430e9b5a9b68a5ffa98a74408d. Latest listed runs succeeded; no active runs in the inspected recent lists. Both host analysis suites passed (5 comparison cases, 2 timeline tests). Local Android SDK and Gradle unavailable. Added independent debug lab, mapped synthetic grid, source and fallback switches, frame count, initial API inventory and device test. Rendering and compilation await Actions. No engine pin accepted yet. Next: inspect exact-head Verify Mango Glass jobs and device result; inspect actual output before accepting E0. Rollback is 55041a6d04ea87430e9b5a9b68a5ffa98a74408d.

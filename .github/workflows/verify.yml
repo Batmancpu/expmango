@@ -8,7 +8,7 @@ permissions:
 jobs:
   library:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -24,9 +24,42 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platforms;android-35 build-tools;35.0.0'
-      - run: gradle :glass:testDebugUnitTest :glass:assembleRelease :glass:lintDebug --stacktrace
+      - run: gradle :glass:testDebugUnitTest :glass:assembleRelease :glass:lintDebug :demo:assembleDebug :demo:assembleDebugAndroidTest :demo:lintDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: mango-glass-aar
           path: glass/build/outputs/aar/glass-release.aar
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mango-glass-lab-debug
+          path: demo/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+  device:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: gradle :demo:connectedDebugAndroidTest --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mango-lab-device-results
+          path: demo/build/outputs/androidTest-results/
+          if-no-files-found: warn
