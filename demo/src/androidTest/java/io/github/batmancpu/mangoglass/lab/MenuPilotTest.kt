@@ -32,8 +32,16 @@ class MenuPilotTest {
                     (0 until n.childCount).mapNotNull { n.getChild(it)?.let { child -> dump(child, depth+1) } }.joinToString("")
             throw AssertionError("Missing accessible action: $label; tree=" + automation.rootInActiveWindow?.let { dump(it,0) })
         }
-        ActivityScenario.launch(MenuLabActivity::class.java).use {
+        ActivityScenario.launch(MenuLabActivity::class.java).use { scenario ->
             assertTrue(node("Open menu").performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                var live = false
+                repeat(100) {
+                    scenario.onActivity { live = it.glassScene?.lastRenderLive == true }
+                    if (!live) Thread.sleep(30)
+                }
+                assertTrue("The recorded Compose source must render through the live effect", live)
+            }
             val action = node("Choose action 1")
             assertTrue(action.performAction(AccessibilityNodeInfo.ACTION_CLICK))
             fun hasSelection(n: AccessibilityNodeInfo): Boolean {

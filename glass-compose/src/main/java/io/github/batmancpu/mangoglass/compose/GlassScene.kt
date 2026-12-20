@@ -26,6 +26,9 @@ class GlassSceneState internal constructor(
     private var tick = 0L
     var running by mutableStateOf(false)
         private set
+    @Volatile var lastRenderLive: Boolean = false
+        private set
+    internal fun recordRender(live: Boolean) { lastRenderLive = live }
     private var reduced = false
     internal fun policy(value: Boolean) {
         reduced = value
@@ -120,17 +123,16 @@ fun Modifier.glassPress(
             val registration = scene.sources.resolve(source, id, b)
             val lease = if (registration != null && pose != null) scene.provider?.acquire(source, b, pose.frame) else null
             try {
-                val valid = lease as? ShaderSampleLease
-                val shader = valid?.takeIf { it.key == source && it.frame == pose?.frame &&
-                    it.windowToSource == registration?.windowToSource }?.shader
+                val valid = lease?.takeIf { it.key == source && it.frame == pose?.frame &&
+                    it.windowToSource == registration?.windowToSource }
                 val canvas = drawContext.canvas.nativeCanvas
                 canvas.save()
                 try {
                     canvas.translate(-b.left, -b.top)
                     rect.set(b.left, b.top, b.right, b.bottom)
-                    lens.draw(canvas, rect, radiusPx, shader, pose?.lensPose() ?: Pose(),
+                    scene.recordRender(lens.drawLease(canvas, rect, radiusPx, valid, pose?.lensPose() ?: Pose(),
                         pose?.fingerX ?: b.centerX, pose?.fingerY ?: b.centerY, pose?.light ?: 0f,
-                        opaque = shader == null, fallback = fallback)
+                        fallback = fallback))
                 } finally { canvas.restore() }
             } finally { lease?.close() }
         }

@@ -100,16 +100,16 @@ fun GlassMenu(
             val registration = scene.sources.resolve(source, id, b)
             val lease = if (registration != null) scene.provider?.acquire(source, b, frame) else null
             try {
-                val shader = (lease as? ShaderSampleLease)?.takeIf {
+                val valid = lease?.takeIf {
                     it.key == source && it.frame == frame && it.windowToSource == registration?.windowToSource
-                }?.shader
+                }
                 val canvas = drawContext.canvas.nativeCanvas
                 canvas.save()
                 try {
                     canvas.translate(-dx, -dy)
-                    lens.drawMaterial(canvas, android.graphics.RectF(b.left, b.top, b.right, b.bottom),
-                        pose.radius, shader, opaque = shader == null, material = Material.Regular,
-                        softnessPx = with(density) { 12.dp.toPx() })
+                    scene.recordRender(lens.drawLease(canvas, android.graphics.RectF(b.left, b.top, b.right, b.bottom),
+                        pose.radius, valid, material = Material.Regular, shadow = true,
+                        softnessPx = with(density) { 12.dp.toPx() }))
                 } finally { canvas.restore() }
             } finally { lease?.close() }
             clipPath(clip) { this@drawWithContent.drawContent() }

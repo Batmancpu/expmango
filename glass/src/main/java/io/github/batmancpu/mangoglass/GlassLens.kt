@@ -12,6 +12,25 @@ class GlassLens {
     private val matrixValues = FloatArray(9)
     private var optics: Optics? = null
     private var failed = false
+    private var nodeRenderer: NodeLensRenderer? = null
+    private var nodeFailed = false
+
+    /** Accept a validated owner-thread source lease. The caller closes it after drawing. */
+    fun drawLease(canvas: Canvas, bounds: RectF, radius: Float, lease: SampleLease?,
+        pose: Pose = Pose(), touchX: Float = bounds.centerX(), touchY: Float = bounds.centerY(),
+        light: Float = 0f, material: Material = Material.Clear, softnessPx: Float = 0f,
+        shadow: Boolean = false, fallback: Int = 0xff30343b.toInt(),
+    ): Boolean {
+        if (Build.VERSION.SDK_INT >= 33 && lease is NodeSampleLease && !nodeFailed) {
+            try {
+                val renderer = nodeRenderer ?: NodeLensRenderer().also { nodeRenderer = it }
+                if (renderer.draw(canvas, bounds, radius, lease, pose, touchX, touchY, light, softnessPx)) return true
+            } catch (_: RuntimeException) { nodeFailed = true }
+        }
+        val shader = (lease as? ShaderSampleLease)?.shader
+        return drawMaterial(canvas, bounds, radius, shader, pose, touchX, touchY, light,
+            opaque = shader == null, fallback = fallback, material = material, softnessPx = softnessPx, shadow = shadow)
+    }
 
     /** Supply an unfiltered backdrop shader mapped to canvas coordinates, excluding this control.
      * Returns true for refractive rendering and false for an opaque fallback. */

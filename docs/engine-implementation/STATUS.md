@@ -42,3 +42,5 @@ Run 50611348824 captured the accessibility tree. Compose exposes the description
 Run 50611900067 reached the menu action and exposed a second Compose accessibility search limitation in the test's selection check. Use the same recursive tree traversal for selected text. Reviewed the [rendered sequence](https://github.com/Batmancpu/expmango/actions/runs/50611900067/artifacts/17360895180). Added an anchor-content slot to retain source glyphs during the first part of the morph. Reverify the corrected head.
 
 E2 capture review showed a visual gap in source glyph handoff. Added the source-content slot and a bounded Regular material with outside shadow and a binomial diffusion kernel for menu surfaces. The next device run must validate AGSL execution and inspect the revised sequence.
+
+E2 source integration adds an API 33 display-list host and bounded RenderEffect sampling adapter. The demo now records its actual base Compose canvas, with floating controls outside the source. This avoids per-frame bitmap readback. Hardware execution, source movement and fallback require verification on the next head.

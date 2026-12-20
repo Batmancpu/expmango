@@ -34,6 +34,7 @@ import io.github.batmancpu.mangoglass.compose.*
 
 /** Synthetic menu pilot. No external content, network or production signing. */
 class MenuLabActivity : ComponentActivity() {
+    @Volatile internal var glassScene: GlassSceneState? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val bitmap = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
@@ -49,18 +50,10 @@ class MenuLabActivity : ComponentActivity() {
         for (x in 0 until 512 step 64) c.drawLine(x.toFloat(),0f,x.toFloat(),512f,p)
         val shader = BitmapShader(bitmap, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
         val key = SourceKey(1,1)
-        val extent = Region(0f,0f,10000f,10000f)
-        val sources = SourceRegistry().apply { register(SourceRegistration(key,extent,SceneTransform())) }
-        val provider = object : SourceProvider {
-            override fun acquire(key: SourceKey, regionPx: Region, frame: FrameKey): SampleLease =
-                object : ShaderSampleLease(key,frame,extent,SceneTransform(),shader) {
-                    override fun release() {}
-                }
-            override fun invalidate(key: SourceKey) {}
-        }
         setContentView(ComposeView(this).apply {
             setContent {
-                val scene = rememberGlassScene(1,sources,provider)
+                val scene = rememberGlassHost(1)
+                SideEffect { glassScene = scene }
                 var anchor by remember { mutableStateOf<Region?>(null) }
                 var root by remember { mutableStateOf<Region?>(null) }
                 var open by remember { mutableStateOf(false) }
@@ -71,7 +64,7 @@ class MenuLabActivity : ComponentActivity() {
                     val w = it.positionInWindow()
                     root = Region(w.x,w.y,w.x+it.size.width,w.y+it.size.height)
                 }) {
-                    ComposeCanvas(Modifier.fillMaxSize()) {
+                    ComposeCanvas(Modifier.fillMaxSize().glassSource(scene,key)) {
                         val canvas = drawContext.canvas.nativeCanvas
                         canvas.save()
                         val r = root
