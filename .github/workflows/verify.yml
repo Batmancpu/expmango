@@ -63,7 +63,8 @@ jobs:
           disable-linux-hw-accel: false
           script: |
             gradle :demo:connectedDebugAndroidTest --stacktrace
-            adb shell am start -n io.github.batmancpu.mangoglass.lab/.LabActivity
+            adb install -r demo/build/outputs/apk/debug/demo-debug.apk
+            adb shell am start -W -n io.github.batmancpu.mangoglass.lab/.LabActivity
             sleep 3
             adb exec-out screencap -p > lab-rest.png
             adb shell screenrecord --time-limit 8 /sdcard/mango-gesture.mp4 &
