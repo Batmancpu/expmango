@@ -17,7 +17,9 @@ class MenuPilotTest {
         }
         fun node(label: String): AccessibilityNodeInfo {
             fun find(n: AccessibilityNodeInfo): AccessibilityNodeInfo? {
-                if (n.contentDescription?.toString() == label && n.isEnabled && n.isClickable) return n
+                if (n.contentDescription?.toString() == label) {
+                    return generateSequence(n) { it.parent }.take(4).firstOrNull { it.isEnabled && it.isClickable }
+                }
                 for (i in 0 until n.childCount) n.getChild(i)?.let(::find)?.let { return it }
                 return null
             }

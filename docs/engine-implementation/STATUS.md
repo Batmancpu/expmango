@@ -36,3 +36,5 @@ E2 initial run 50609208406 compiled and passed library checks but the pilot lack
 Run 50609953664 still received HTTP 429 on the coroutine POM after all retries. Added the Google-hosted Maven Central mirror for kotlinx artifacts, retaining Maven Central as fallback. No test gates changed. Re-run on the new head.
 
 Run 50610550654 resolved dependencies and built successfully. The device test could not find the merged List label. Added explicit accessible action descriptions and a recursive accessibility check with a tree dump on failure. Capture now runs before instrumentation and saves the accessibility tree and rest frame for diagnosis. Reverify before pinning.
+
+Run 50611348824 captured the accessibility tree. Compose exposes the description on a child of the clickable button, so the test now resolves its clickable ancestor. The capture script now taps the measured tree bounds, replacing a device-size assumption that missed the trigger. Re-run the exact head and inspect the resulting motion.
