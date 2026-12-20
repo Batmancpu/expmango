@@ -5,7 +5,7 @@ Planning 2026-12-20. Baseline 422f361. Host analysis checks test_compare.py (fiv
 | ID | State | Missing proof |
 |---|---|---|
 | E0 | Verified at e5aea1e | API 35 lab test and rendered sequence |
-| E1 | Implemented locally, verification pending | Controller, frame and mapping |
+| E1 | Verified at 3fe00ad | Scene ownership, tensor and mapping |
 | E2 | Pending | Pilot menu, component proof and first pin |
 | E3 | Pending | Rail, Search, edges |
 | E4 | Pending | Controls, sheets and transition |
@@ -28,3 +28,5 @@ Run 50606414375 passed the actual PreviewHostTest on API 35 with KVM, including 
 Run 50607080103 passed device assertions and launched the lab. Capture failed because the emulator action executes each script line in a separate shell, losing variables and background process ownership. Move capture into a single Bash script. Next verify and inspect the recorded sequence.
 
 E0 passed [50607543173](https://github.com/Batmancpu/expmango/actions/runs/50607543173), including API 35 source-off negative control. Downloaded [lab](https://github.com/Batmancpu/expmango/actions/runs/50607543173/artifacts/17358008119), APK SHA-256 abccee2a4cf74fb520b3746adc3f85a6beb7ff63beeabfc6e85b33f1ed0aa48f, debug certificate SHA-256 71430f4cd6516916409a1f36c804e360ea4f2b2bd9d8d853a43e41a698f2884a. Debug keys may differ per runner. Reviewed the 8.04 s [gesture sequence](https://github.com/Batmancpu/expmango/actions/runs/50607543173/artifacts/17358662274). The live grid remained visible; elongated shape rotated with drag, motivating E1 tensor correction. No Player engine pin in B1.
+
+E1 passed [50608468999](https://github.com/Batmancpu/expmango/actions/runs/50608468999) library and API 35 device checks. Downloaded [lab](https://github.com/Batmancpu/expmango/actions/runs/50608468999/artifacts/17358752304), SHA-256 19376abd015295bc6016987a0e33c68b1afc49b18b17c5d76d633faec2b494c4, debug signer SHA-256 792175781465461be6bb6b5c2de7cfc761cd9d6e40111d0028bebac9b2741bc6. Reviewed the [gesture recording](https://github.com/Batmancpu/expmango/actions/runs/50608468999/artifacts/17359012638). Debug signer varies between runners. E2 adds the continuous menu trajectory, Compose shell and synthetic pilot; verification pending. No Player pin accepted yet.

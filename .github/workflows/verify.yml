@@ -64,6 +64,7 @@ jobs:
           script: |
             gradle :demo:connectedDebugAndroidTest --stacktrace
             bash scripts/capture-lab.sh
+            bash scripts/capture-menu.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -77,4 +78,5 @@ jobs:
           path: |
             lab-rest.png
             lab-gesture.mp4
+            lab-menu.mp4
           if-no-files-found: error
