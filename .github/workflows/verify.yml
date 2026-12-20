@@ -69,6 +69,7 @@ jobs:
             bash scripts/capture-rail.sh
             bash scripts/capture-controls.sh
             bash scripts/capture-scene-swap.sh
+            bash scripts/capture-video.sh
             sha256sum demo/build/outputs/apk/debug/demo-debug.apk
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs demo/build/outputs/apk/debug/demo-debug.apk
       - uses: actions/upload-artifact@v4
@@ -96,6 +97,7 @@ jobs:
             lab-controls-rest.png
             lab-controls-sheet.png
             lab-scene-*.png
+            lab-video-*.png
           if-no-files-found: error
       - name: Review rendered scene replacement
         if: always()
@@ -109,4 +111,16 @@ jobs:
           data=base64.b64encode(open('/tmp/mango-scene-review.jpg','rb').read()).decode()
           for i in range(0,len(data),1500):
               print('MANGO_E5_REVIEW '+data[i:i+1500])
+          PYTHON
+      - name: Review synthetic video pose frames
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          java scripts/EmitGlassReview.java /tmp/mango-video-review.jpg lab-video-rest.png lab-video-paused.png lab-video-drag.png lab-video-direct.png
+          python3 - <<'PYTHON'
+          import base64
+          data=base64.b64encode(open('/tmp/mango-video-review.jpg','rb').read()).decode()
+          for i in range(0,len(data),1500):
+              print('MANGO_E6_REVIEW '+data[i:i+1500])
           PYTHON
