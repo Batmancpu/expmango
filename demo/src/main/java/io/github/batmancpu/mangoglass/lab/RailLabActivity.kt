@@ -82,7 +82,8 @@ class RailLabActivity : ComponentActivity() {
             Box(Modifier.fillMaxSize().onGloballyPositioned {
                 val p=it.positionInWindow(); window=Region(p.x,p.y,p.x+it.size.width,p.y+it.size.height)
             }) {
-                Canvas(Modifier.fillMaxSize().glassSource(scene,key)) {
+                Box(Modifier.fillMaxSize().glassSource(scene,key)) {
+                Canvas(Modifier.fillMaxSize()) {
                     drawRect(Color(0xff182644))
                     val step=24.dp.toPx()
                     var y=0f
@@ -105,6 +106,7 @@ class RailLabActivity : ComponentActivity() {
                     BasicText("Toggle collapse",Modifier.semantics { contentDescription="Toggle collapse" }.clickable { compact=!compact }.padding(20.dp),
                         style=TextStyle(color=Color.White,fontSize=18.sp))
                     Spacer(Modifier.height(76.dp))
+                }
                 }
                 window?.let { r ->
                     fun px(v: Int)=with(density){ v.dp.toPx() }

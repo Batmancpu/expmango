@@ -76,9 +76,18 @@ fun GlassRail(
             canvas.save()
             try {
                 canvas.translate(-origin.first,-origin.second)
-                canvas.clipPath(outline)
-                paint.style=Paint.Style.FILL
-                paint.color=0x6630343b
+                canvas.save()
+                try {
+                    canvas.clipPath(outline)
+                    outline.computeBounds(rect,true)
+                    val bounds=Region(rect.left,rect.top,rect.right,rect.bottom)
+                    val lease=if (scene.sources.resolve(source,id,bounds) != null) scene.provider?.acquire(source,bounds,frame) else null
+                    try { scene.recordRender(lens.drawLease(canvas,rect,group.radius,lease)) }
+                    finally { lease?.close() }
+                } finally { canvas.restore() }
+                paint.style=Paint.Style.STROKE
+                paint.strokeWidth=1f
+                paint.color=0x66ffffff
                 canvas.drawPath(outline,paint)
             } finally { canvas.restore() }
         }
