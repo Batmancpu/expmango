@@ -68,3 +68,5 @@ Rail drag preview source ac506ae and source-off negative test be46020 passed lib
 E4 adds range, toggle, segment, sheet and shared crop primitives with a control lab and cancellation tests. Exact-head library, device and rendered sequence verification pending.
 
 E4 CI 50630896601 failed on an unavailable activity opt-in annotation. Removed it and will reverify library and device.
+
+E4 library compilation and unit checks passed in 50631155654. Device test found the range label on a separate ancestor from the adjustable semantics. Move the host modifier onto the actual control and reverify accessibility.
