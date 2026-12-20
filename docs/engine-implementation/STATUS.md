@@ -40,3 +40,5 @@ Run 50610550654 resolved dependencies and built successfully. The device test co
 Run 50611348824 captured the accessibility tree. Compose exposes the description on a child of the clickable button, so the test now resolves its clickable ancestor. The capture script now taps the measured tree bounds, replacing a device-size assumption that missed the trigger. Re-run the exact head and inspect the resulting motion.
 
 Run 50611900067 reached the menu action and exposed a second Compose accessibility search limitation in the test's selection check. Use the same recursive tree traversal for selected text. Reviewed the [rendered sequence](https://github.com/Batmancpu/expmango/actions/runs/50611900067/artifacts/17360895180). Added an anchor-content slot to retain source glyphs during the first part of the morph. Reverify the corrected head.
+
+E2 capture review showed a visual gap in source glyph handoff. Added the source-content slot and a bounded Regular material with outside shadow and a binomial diffusion kernel for menu surfaces. The next device run must validate AGSL execution and inspect the revised sequence.

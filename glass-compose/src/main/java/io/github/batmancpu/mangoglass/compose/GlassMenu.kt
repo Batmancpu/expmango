@@ -107,8 +107,9 @@ fun GlassMenu(
                 canvas.save()
                 try {
                     canvas.translate(-dx, -dy)
-                    lens.draw(canvas, android.graphics.RectF(b.left, b.top, b.right, b.bottom),
-                        pose.radius, shader, opaque = shader == null)
+                    lens.drawMaterial(canvas, android.graphics.RectF(b.left, b.top, b.right, b.bottom),
+                        pose.radius, shader, opaque = shader == null, material = Material.Regular,
+                        softnessPx = with(density) { 12.dp.toPx() })
                 } finally { canvas.restore() }
             } finally { lease?.close() }
             clipPath(clip) { this@drawWithContent.drawContent() }
