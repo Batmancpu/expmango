@@ -68,13 +68,8 @@ class NodeLensRenderer {
             half4 color=source.eval(uv);
             if (softness>.1) {
                 half4 filtered=half4(0);
-                for (int y=-2;y<=2;y++) {
-                    float wy=y==0 ? 6.0 : (abs(y)==1 ? 4.0 : 1.0);
-                    for (int x=-2;x<=2;x++) {
-                        float wx=x==0 ? 6.0 : (abs(x)==1 ? 4.0 : 1.0);
-                        filtered+=source.eval(uv+float2(float(x),float(y))*softness*.5)*half(wx*wy/256.0);
-                    }
-                }
+                float2 uv0=uv;
+                ${diffusionKernel()}
                 color=filtered;
             }
             float rim=(1.0-smoothstep(0.0,1.6,-d))*(.20+.15*dot(n,float2(-.6,-.8)));

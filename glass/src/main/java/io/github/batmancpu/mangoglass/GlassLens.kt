@@ -25,7 +25,10 @@ class GlassLens {
             try {
                 val renderer = nodeRenderer ?: NodeLensRenderer().also { nodeRenderer = it }
                 if (renderer.draw(canvas, bounds, radius, lease, pose, touchX, touchY, light, softnessPx)) return true
-            } catch (_: RuntimeException) { nodeFailed = true }
+            } catch (error: RuntimeException) {
+                android.util.Log.w("MangoGlass", "Recorded-source renderer failed", error)
+                nodeFailed = true
+            }
         }
         val shader = (lease as? ShaderSampleLease)?.shader
         return drawMaterial(canvas, bounds, radius, shader, pose, touchX, touchY, light,
@@ -91,7 +94,10 @@ class GlassLens {
                         if (material == Material.Regular || material == Material.Diffuse) softnessPx.coerceIn(0f,32f) else 0f,
                         if (material == Material.Regular) .14f else .07f)
                     paint.color=Color.WHITE
-                } catch (_: IllegalArgumentException) { failed=true }
+                } catch (error: IllegalArgumentException) {
+                    android.util.Log.w("MangoGlass", "Shader compilation failed", error)
+                    failed=true
+                }
             }
             canvas.drawRoundRect(-w,-h,w,h,r,r,paint)
             return paint.shader != null
@@ -132,15 +138,8 @@ class GlassLens {
                 float2 uv=pos-n*(4.0*t*(1.0-t)*size*(0.09+0.08*light));
                 half4 color=source.eval(uv);
                 if (softness > 0.1) {
-                    // Separable binomial weights evaluated as a compact 5x5 kernel.
                     half4 filtered=half4(0.0);
-                    for (int y=-2; y<=2; y++) {
-                        float wy = y == 0 ? 6.0 : (abs(y) == 1 ? 4.0 : 1.0);
-                        for (int x=-2; x<=2; x++) {
-                            float wx = x == 0 ? 6.0 : (abs(x) == 1 ? 4.0 : 1.0);
-                            filtered += source.eval(uv + float2(float(x),float(y))*softness*.5) * half(wx*wy/256.0);
-                        }
-                    }
+                    ${diffusionKernel()}
                     color=filtered;
                 }
                 float rim=(1.0-smoothstep(0.0,1.6,-d))*(0.20+0.15*dot(n,float2(-0.6,-0.8)));
