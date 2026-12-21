@@ -60,7 +60,29 @@ private fun GlassTrack(scene: GlassSceneState, source: SourceKey, id: Long, valu
         if (!dragging) { preview=motion.preview; overshoot=0f }
     }
     DisposableEffect(motion) { onDispose { motion.cancel() } }
-    BoxWithConstraints(modifier.heightIn(min=48.dp).fillMaxWidth(),contentAlignment=Alignment.CenterStart) {
+        val accessible=Modifier.semantics {
+            if (!enabled) disabled()
+            if (toggle) {
+                role=Role.Switch
+                toggleableState=if (value>=.5f) ToggleableState.On else ToggleableState.Off
+                if (enabled) onClick { commit(if (value>=.5f) 0f else 1f); true }
+            } else {
+                progressBarRangeInfo=ProgressBarRangeInfo(ControlMotion.unit(value),0f..1f)
+                if (enabled) setProgress { commit(ControlMotion.unit(it)); true }
+            }
+        }.onKeyEvent { event ->
+            if (!enabled || event.type != KeyEventType.KeyDown) false else {
+                val delta=when(event.key) {
+                    Key.DirectionRight -> if (rtl) -.05f else .05f
+                    Key.DirectionLeft -> if (rtl) .05f else -.05f
+                    Key.DirectionUp -> .05f
+                    Key.DirectionDown -> -.05f
+                    else -> 0f
+                }
+                if (delta==0f) false else { commit(ControlMotion.unit(value+delta)); true }
+            }
+        }.focusable(enabled)
+    BoxWithConstraints(modifier.heightIn(min=48.dp).fillMaxWidth().then(accessible),contentAlignment=Alignment.CenterStart) {
         val width=constraints.maxWidth.toFloat()
         val start=radius
         val end=(width-radius).coerceAtLeast(start+1f)
@@ -96,29 +118,7 @@ private fun GlassTrack(scene: GlassSceneState, source: SourceKey, id: Long, valu
                 }
             } finally { motion.cancel(); dragging=false; preview=motion.preview; overshoot=0f }
         }
-        val accessible=Modifier.semantics {
-            if (!enabled) disabled()
-            if (toggle) {
-                role=Role.Switch
-                toggleableState=if (value>=.5f) ToggleableState.On else ToggleableState.Off
-                if (enabled) onClick { commit(if (value>=.5f) 0f else 1f); true }
-            } else {
-                progressBarRangeInfo=ProgressBarRangeInfo(ControlMotion.unit(value),0f..1f)
-                if (enabled) setProgress { commit(ControlMotion.unit(it)); true }
-            }
-        }.onKeyEvent { event ->
-            if (!enabled || event.type != KeyEventType.KeyDown) false else {
-                val delta=when(event.key) {
-                    Key.DirectionRight -> if (rtl) -.05f else .05f
-                    Key.DirectionLeft -> if (rtl) .05f else -.05f
-                    Key.DirectionUp -> .05f
-                    Key.DirectionDown -> -.05f
-                    else -> 0f
-                }
-                if (delta==0f) false else { commit(ControlMotion.unit(value+delta)); true }
-            }
-        }.focusable(enabled)
-        Box(Modifier.fillMaxWidth().height(48.dp).then(accessible).then(input)) {
+        Box(Modifier.fillMaxWidth().height(48.dp).then(input)) {
             Canvas(Modifier.fillMaxSize()) {
                 val y=size.height/2
                 val half=4.dp.toPx()
